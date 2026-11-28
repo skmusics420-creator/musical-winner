@@ -1,0 +1,25 @@
+# Render Blueprint — static site serving the prebuilt studio.
+# The studio is already compiled (see README.md); Render only serves files.
+services:
+  - type: web
+    name: ipoolgo-studio
+    env: static
+    buildCommand: echo "prebuilt - nothing to build"
+    staticPublishPath: .
+    headers:
+      # Cross-origin isolation: required for the studio's WASM audio engine
+      # (SharedArrayBuffer). Same values as the app's own vite config.
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: cross-origin
+    routes:
+      # SPA fallback: unknown paths load the app; real files are served first.
+      - type: rewrite
+        source: /*
+        destination: /index.html
