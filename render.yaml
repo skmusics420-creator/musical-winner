@@ -2,7 +2,7 @@
 # The studio is already compiled (see README.md); Render only serves files.
 services:
   - type: web
-    name: ipoolgo-studio
+    name: sk-music-studio
     env: static
     buildCommand: echo "prebuilt - nothing to build"
     staticPublishPath: .
