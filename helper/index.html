@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SK-Music-Studio — Chord &amp; Melody Helper</title>
+<meta name="description" content="Pick a key and a mood: get chord progressions and a melody idea, downloadable as MIDI for the studio.">
+<style>
+  :root {
+    --bg: hsl(200, 9%, 9%);
+    --panel: hsl(200, 10%, 14%);
+    --line: hsl(200, 10%, 24%);
+    --text: hsl(200, 15%, 92%);
+    --muted: hsl(200, 10%, 62%);
+    --blue: #6ec1e4;
+    --green: #7ac74f;
+    --yellow: #f5c542;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Rubik", system-ui, -apple-system, sans-serif; }
+  header { padding: 36px 20px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.8rem; }
+  header p { color: var(--muted); margin: 8px 0 0; }
+  header a { color: var(--blue); }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 60px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 8px; }
+  .controls label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+  select, button {
+    font: inherit; color: var(--text); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px;
+  }
+  button { cursor: pointer; }
+  button.primary { background: var(--blue); color: #0b1418; border-color: var(--blue); font-weight: 600; }
+  button:hover { filter: brightness(1.12); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .card .roman { color: var(--yellow); font-weight: 600; letter-spacing: 0.04em; }
+  .chords { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .chord {
+    flex: 1 1 90px; text-align: center; padding: 14px 6px; border-radius: 10px;
+    background: hsl(200, 10%, 18%); border: 1px solid var(--line); font-size: 1.25rem; font-weight: 600;
+  }
+  .chord small { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
+  .melody { font-family: ui-monospace, monospace; line-height: 1.7; color: var(--text); overflow-x: auto; white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .hint { color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chord &amp; Melody Helper</h1>
+  <p>Stuck for an idea? Pick a key and a mood, take a progression into the studio. <a href="/">Open SK-Music-Studio</a></p>
+</header>
+<main>
+  <div class="controls">
+    <label>Key
+      <select id="key"></select>
+    </label>
+    <label>Scale
+      <select id="scale">
+        <option value="major">Major</option>
+        <option value="minor">Minor</option>
+      </select>
+    </label>
+    <label>Mood
+      <select id="mood"></select>
+    </label>
+    <label>&nbsp;
+      <button class="primary" id="go">Show ideas</button>
+    </label>
+  </div>
+  <div id="results"></div>
+  <div class="card">
+    <h2>How to use it in the studio</h2>
+    <p class="hint">Download the MIDI file, then in SK-Music-Studio use the menu: <b>Import → MIDI File</b>
+    (or drag the .mid onto the timeline). The chords land on one track and the melody on another —
+    point them at any instrument, loop the four bars, and play your own notes over the top.</p>
+  </div>
+</main>
+<script>
+"use strict";
+const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const KEYS = NOTE_NAMES.map((n, i) => ({name: n, pc: i}));
+const SCALES = {
+  major: {intervals: [0,2,4,5,7,9,11],
+    roman: {"I":[0,"maj"],"ii":[1,"min"],"iii":[2,"min"],"IV":[3,"maj"],"V":[4,"maj"],"vi":[5,"min"],"vii°":[6,"dim"]}},
+  minor: {intervals: [0,2,3,5,7,8,10],
+    roman: {"i":[0,"min"],"ii°":[1,"dim"],"III":[2,"maj"],"iv":[3,"min"],"v":[4,"min"],"V":[4,"maj"],"VI":[5,"maj"],"VII":[6,"maj"]}}
+};
+const PROGS = {
+  major: {
+    "Happy":     [["I","V","vi","IV"],["I","IV","V","IV"],["vi","IV","I","V"]],
+    "Chill":     [["I","vi","IV","V"],["ii","V","I","vi"],["I","iii","IV","V"]],
+    "Energetic": [["I","V","IV","V"],["I","IV","vi","V"],["vi","V","IV","V"]]
+  },
+  minor: {
+    "Sad":   [["i","VI","III","VII"],["i","iv","VI","V"],["i","VII","VI","V"]],
+    "Dark":  [["i","VI","i","VII"],["i","iv","i","V"],["i","i","VII","VI"]],
+    "Chill": [["i","VII","VI","VII"],["i","iv","VII","III"],["i","VI","III","VII"]]
+  }
+};
+const QUALITY = {maj: [0,4,7], min: [0,3,7], dim: [0,3,6]};
+const QUALITY_LABEL = {maj: "", min: "m", dim: "dim"};
+
+const keySel = document.getElementById("key");
+KEYS.forEach((k, i) => {
+  const o = document.createElement("option"); o.value = i; o.textContent = k.name;
+  if (k.name === "C") o.selected = true;
+  keySel.appendChild(o);
+});
+const scaleSel = document.getElementById("scale");
+const moodSel = document.getElementById("mood");
+function fillMoods() {
+  moodSel.innerHTML = "";
+  Object.keys(PROGS[scaleSel.value]).forEach(m => {
+    const o = document.createElement("option"); o.value = m; o.textContent = m;
+    moodSel.appendChild(o);
+  });
+}
+scaleSel.addEventListener("change", fillMoods);
+fillMoods();
+
+let variation = 0;
+let current = null; // {chords: [{name, roman, rootMidi, tones:[midi]}], melody: [{midi, beats}], keyName, scale, mood, romanStr}
+
+function build() {
+  const key = KEYS[Number(keySel.value)];
+  const scale = SCALES[scaleSel.value];
+  const mood = moodSel.value;
+  const progList = PROGS[scaleSel.value][mood];
+  const romans = progList[variation % progList.length];
+  const chords = romans.map(r => {
+    const [deg, q] = scale.roman[r];
+    const rootPc = (key.pc + scale.intervals[deg]) % 12;
+    const rootMidi = 48 + rootPc + (rootPc < key.pc ? 12 : 0); // keep roots in one octave band
+    const tones = QUALITY[q].map(iv => rootMidi + iv);
+    return {roman: r, name: NOTE_NAMES[rootPc] + QUALITY_LABEL[q], rootMidi, tones};
+  });
+  // Melody: 4 quarter notes per bar from chord tones + a scale passing note.
+  const melody = [];
+  chords.forEach((ch, bar) => {
+    const up = ch.tones.map(t => t + 24); // two octaves above chord root (~octave 5)
+    const scaleTone = 72 + ((key.pc + scale.intervals[(bar + variation) % 7]) % 12);
+    const pattern = [
+      up[0],
+      up[2],
+      up[1],
+      (bar % 2 === 0) ? scaleTone : up[0] + 12 > 96 ? up[0] : up[2] + 2
+    ];
+    pattern.forEach(m => melody.push({midi: Math.min(m, 96), beats: 1}));
+  });
+  current = {chords, melody,
+    keyName: key.name, scale: scaleSel.value, mood,
+    romanStr: romans.join(" – ")};
+  render();
+}
+
+function noteName(midi) {
+  return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+}
+
+function render() {
+  const res = document.getElementById("results");
+  res.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "card";
+  const h = document.createElement("h2");
+  h.textContent = `${current.keyName} ${current.scale} — ${current.mood}`;
+  const r = document.createElement("div");
+  r.className = "roman"; r.textContent = current.romanStr;
+  const chordRow = document.createElement("div");
+  chordRow.className = "chords";
+  current.chords.forEach((ch, i) => {
+    const d = document.createElement("div");
+    d.className = "chord";
+    d.textContent = ch.name;
+    const s = document.createElement("small");
+    s.textContent = "Bar " + (i + 1) + " · " + ch.roman;
+    d.appendChild(s);
+    chordRow.appendChild(d);
+  });
+  const melTitle = document.createElement("h2");
+  melTitle.textContent = "Melody idea";
+  const mel = document.createElement("div");
+  mel.className = "melody";
+  const bars = [];
+  for (let b = 0; b < 4; b++) {
+    bars.push(current.melody.slice(b * 4, b * 4 + 4).map(n => noteName(n.midi)).join("  "));
+  }
+  mel.textContent = bars.join("  |  ");
+  const row = document.createElement("div");
+  row.className = "row";
+  const playBtn = document.createElement("button");
+  playBtn.textContent = "▶ Play idea";
+  playBtn.addEventListener("click", play);
+  const dlBtn = document.createElement("button");
+  dlBtn.className = "primary";
+  dlBtn.textContent = "Download MIDI";
+  dlBtn.addEventListener("click", downloadMidi);
+  const varBtn = document.createElement("button");
+  varBtn.textContent = "Another idea";
+  varBtn.addEventListener("click", () => { variation++; build(); });
+  row.append(playBtn, dlBtn, varBtn);
+  card.append(h, r, chordRow, melTitle, mel, row);
+  res.appendChild(card);
+}
+
+// --- tiny synth preview ---
+let actx = null;
+function tone(midi, t, dur) {
+  const osc = actx.createOscillator();
+  const gain = actx.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(actx.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+function play() {
+  if (!current) return;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const beat = 60 / 100; // 100 BPM
+  const t0 = actx.currentTime + 0.06;
+  current.chords.forEach((ch, bar) => {
+    ch.tones.forEach(m => tone(m - 12, t0 + bar * 4 * beat, 4 * beat * 0.95));
+  });
+  current.melody.forEach((n, i) => tone(n.midi, t0 + i * beat, beat * 0.9));
+}
+
+// --- MIDI writer (SMF format 1: tempo track + chords + melody) ---
+function vlq(value) {
+  const bytes = [value & 0x7f];
+  value >>= 7;
+  while (value > 0) { bytes.unshift((value & 0x7f) | 0x80); value >>= 7; }
+  return bytes;
+}
+function trackChunk(events) {
+  const data = [];
+  events.forEach(e => data.push(...e));
+  const len = data.length;
+  return [0x4d, 0x54, 0x72, 0x6b, (len >>> 24) & 0xff, (len >>> 16) & 0xff, (len >>> 8) & 0xff, len & 0xff, ...data];
+}
+function buildMidi() {
+  const TPQ = 480, BAR = TPQ * 4;
+  const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 3, (TPQ >>> 8) & 0xff, TPQ & 0xff];
+  const tempoTrack = trackChunk([
+    [0x00, 0xff, 0x51, 0x03, 0x09, 0x27, 0xc0], // 600000 us = 100 BPM
+    [0x00, 0xff, 0x2f, 0x00]
+  ]);
+  const chordEvents = [];
+  current.chords.forEach(ch => {
+    ch.tones.forEach((m, i) => chordEvents.push(...[i === 0 ? 0 : 0x00, 0x90, m, 84]));
+    chordEvents.push(...vlq(BAR), 0x80, ch.tones[0], 0);
+    ch.tones.slice(1).forEach(m => chordEvents.push(0x00, 0x80, m, 0));
+  });
+  chordEvents.push(0x00, 0xff, 0x2f, 0x00);
+  const melEvents = [];
+  current.melody.forEach((n, i) => {
+    melEvents.push(...(i === 0 ? [0x00] : vlq(24)), 0x91, n.midi, 96);
+    melEvents.push(...vlq(TPQ - 24), 0x81, n.midi, 0);
+  });
+  melEvents.push(0x00, 0xff, 0x2f, 0x00);
+  return new Uint8Array([...header, ...tempoTrack, ...trackChunk([chordEvents]), ...trackChunk([melEvents])]);
+}
+function downloadMidi() {
+  if (!current) return;
+  const blob = new Blob([buildMidi()], {type: "audio/midi"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sk-helper-${current.keyName}-${current.scale}-${current.mood}.mid`.replace("#", "sharp");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+document.getElementById("go").addEventListener("click", () => { variation = 0; build(); });
+build();
+</script>
+</body>
+</html>

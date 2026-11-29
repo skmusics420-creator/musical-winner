@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SK-Music-Studio — Songs</title>
+<meta name="description" content="Songs made with SK-Music-Studio.">
+<style>
+  :root {
+    --bg: hsl(200, 9%, 9%);
+    --panel: hsl(200, 10%, 14%);
+    --line: hsl(200, 10%, 24%);
+    --text: hsl(200, 15%, 92%);
+    --muted: hsl(200, 10%, 62%);
+    --blue: #6ec1e4;
+    --green: #7ac74f;
+    --yellow: #f5c542;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Rubik", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    padding: 40px 20px 24px; text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 0.02em; }
+  header h1 .a { color: var(--blue); } header h1 .b { color: var(--green); } header h1 .c { color: var(--yellow); }
+  header p { color: var(--muted); margin: 8px 0 0; }
+  header a { color: var(--blue); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+  .song {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 16px;
+  }
+  .song h2 { margin: 0 0 2px; font-size: 1.2rem; }
+  .song .artist { color: var(--muted); margin: 0 0 12px; }
+  .song audio { width: 100%; }
+  .empty {
+    text-align: center; color: var(--muted); padding: 48px 20px;
+    border: 1px dashed var(--line); border-radius: 12px;
+  }
+  footer { text-align: center; color: var(--muted); padding: 20px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="a">SK</span>-Music-<span class="b">Stu</span><span class="c">dio</span> — Songs</h1>
+  <p>Finished tracks from the studio. <a href="/">Open the studio</a></p>
+</header>
+<main id="list">
+  <div class="empty">Loading…</div>
+</main>
+<footer>Made with SK-Music-Studio</footer>
+<script>
+  fetch("songs.json", {cache: "no-cache"})
+    .then(r => r.json())
+    .then(songs => {
+      const list = document.getElementById("list");
+      if (!Array.isArray(songs) || songs.length === 0) {
+        list.innerHTML = '<div class="empty"><h2>No songs published yet</h2><p>When a track is finished it will appear here for everyone to hear.</p></div>';
+        return;
+      }
+      list.innerHTML = "";
+      songs.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "song";
+        const h = document.createElement("h2"); h.textContent = s.title || "Untitled";
+        const a = document.createElement("p"); a.className = "artist"; a.textContent = s.artist || "";
+        const audio = document.createElement("audio");
+        audio.controls = true; audio.preload = "metadata"; audio.src = s.file;
+        div.append(h, a, audio);
+        list.appendChild(div);
+      });
+    })
+    .catch(() => {
+      document.getElementById("list").innerHTML =
+        '<div class="empty"><h2>No songs published yet</h2><p>When a track is finished it will appear here for everyone to hear.</p></div>';
+    });
+</script>
+</body>
+</html>
