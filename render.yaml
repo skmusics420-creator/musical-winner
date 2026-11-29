@@ -7,6 +7,14 @@ services:
     buildCommand: echo "prebuilt - nothing to build"
     staticPublishPath: .
     headers:
+      # Long-cache the content-hashed static assets so repeat visits open
+      # fast; index.html itself is never cached, so updates still land.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
       # Cross-origin isolation: required for the studio's WASM audio engine
       # (SharedArrayBuffer). Same values as the app's own vite config.
       - path: /*
