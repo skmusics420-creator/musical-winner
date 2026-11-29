@@ -29,7 +29,7 @@ export const Dashboard = ({lifecycle, service}: Construct) => (
                     <li><b>Your song</b> — drag an MP3 or WAV file onto the timeline, or use the menu: Import → Audio Files.</li>
                     <li><b>Beats and loops</b> — open Samples on the left, expand openDAW → Loops, and drag drums, bass and hats onto the timeline.</li>
                     <li><b>Your own notes</b> — Add instrument, pick one (try Nano), double-click its empty track to open the piano roll, then double-click the grid to place notes.</li>
-                    <li><b>Split a song into stems</b> — select your audio clip and run Neural Demux (vocals / drums / bass / other). The first run downloads a ~250 MB model, once only.</li>
+                    <li><b>Split a song into stems</b> — select your audio clip and run Neural Demux (vocals / drums / bass / other). The first run downloads a ~300 MB model, once only.</li>
                     <li><b>Save and export</b> — menu → Save Bundle File to Disk keeps your project; menu → Export → Mixdown renders a WAV you can share.</li>
                 </ol>
             </div>
