@@ -23,3 +23,14 @@ because compiling it needs more memory than free builder machines have.
 Rebuild locally (`build_prod.sh` in the build workspace), copy the new
 `dist/` over this folder (excluding `*.map`), commit, push — Render
 redeploys automatically.
+
+## Content proxy fix (2026-11-29)
+
+The app fetches its sample library, soundfonts, presets, demo projects and AI
+models (stem separation, basic pitch, tempo) from openDAW's servers, which send
+`Access-Control-Allow-Origin: https://opendaw.studio` only — from any other
+origin those features spin forever. The modified build points those requests
+at same-origin paths (`/ext/assets/...`, `/ext/api/...`) and `render.yaml`
+rewrites them server-side to the real hosts, removing the CORS block. The
+patched source files are in `proxy-source/` (AGPL source offer). Verified live:
+all three library indexes return 200 through the proxy.
