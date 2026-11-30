@@ -45,6 +45,17 @@
   .melody { font-family: ui-monospace, monospace; line-height: 1.7; color: var(--text); overflow-x: auto; white-space: nowrap; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .hint { color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+  .kb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 10px 0 4px; }
+  .kb-cell small { display: block; color: var(--muted); margin-bottom: 5px; font-size: 0.8rem; }
+  .kb-cell small b { color: var(--text); }
+  .kb { position: relative; height: 74px; background: #0d1114; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; }
+  .kb .wkey { flex: 1; border-right: 1px solid #3a3f45; background: #e8e6df; }
+  .kb .wkey:last-child { border-right: none; }
+  .kb .wkey.on { background: var(--blue); }
+  .kb .wkey.root { background: var(--yellow); }
+  .kb .bkey { position: absolute; top: 0; width: 6.2%; height: 58%; background: #14181b; border: 1px solid #000; border-radius: 0 0 3px 3px; z-index: 2; transform: translateX(-50%); }
+  .kb .bkey.on { background: var(--blue); }
+  .kb .bkey.root { background: var(--yellow); }
 </style>
 </head>
 <body>
@@ -74,7 +85,7 @@
   <div class="card">
     <h2>How to use it in the studio</h2>
     <p class="hint">Download the MIDI file, then in SK-Music-Studio use the menu: <b>Import → MIDI File</b>
-    (or drag the .mid onto the timeline). The chords land on one track and the melody on another —
+    (or drag the .mid onto the timeline). The chords, bassline and melody each land on their own track —
     point them at any instrument, loop the four bars, and play your own notes over the top.</p>
   </div>
 </main>
@@ -92,14 +103,21 @@ const PROGS = {
   major: {
     "Happy":     [["I","V","vi","IV"],["I","IV","V","IV"],["vi","IV","I","V"]],
     "Chill":     [["I","vi","IV","V"],["ii","V","I","vi"],["I","iii","IV","V"]],
-    "Energetic": [["I","V","IV","V"],["I","IV","vi","V"],["vi","V","IV","V"]]
+    "Energetic": [["I","V","IV","V"],["I","IV","vi","V"],["vi","V","IV","V"]],
+    "Dreamy":    [["I","iii","vi","IV"],["vi","iii","IV","I"],["I","vi","iii","IV"]],
+    "Driving":   [["I","IV","I","V"],["vi","vi","IV","V"],["I","I","V","V"]]
   },
   minor: {
-    "Sad":   [["i","VI","III","VII"],["i","iv","VI","V"],["i","VII","VI","V"]],
-    "Dark":  [["i","VI","i","VII"],["i","iv","i","V"],["i","i","VII","VI"]],
-    "Chill": [["i","VII","VI","VII"],["i","iv","VII","III"],["i","VI","III","VII"]]
+    "Sad":     [["i","VI","III","VII"],["i","iv","VI","V"],["i","VII","VI","V"]],
+    "Dark":    [["i","VI","i","VII"],["i","iv","i","V"],["i","i","VII","VI"]],
+    "Chill":   [["i","VII","VI","VII"],["i","iv","VII","III"],["i","VI","III","VII"]],
+    "Hopeful": [["i","III","VII","VI"],["i","VI","III","V"],["VI","VII","i","III"]],
+    "Groovy":  [["i","iv","i","VII"],["i","i","iv","VII"],["i","VII","iv","V"]]
   }
 };
+// Bassline: eighth-note pattern per bar, indexes into the chord tones
+// (0 = root, 1 = third, 2 = fifth), played one octave below the chord.
+const BASS_PATTERN = [0, 0, 2, 0, 0, 2, 0, 1];
 const QUALITY = {maj: [0,4,7], min: [0,3,7], dim: [0,3,6]};
 const QUALITY_LABEL = {maj: "", min: "m", dim: "dim"};
 
@@ -122,7 +140,7 @@ scaleSel.addEventListener("change", fillMoods);
 fillMoods();
 
 let variation = 0;
-let current = null; // {chords: [{name, roman, rootMidi, tones:[midi]}], melody: [{midi, beats}], keyName, scale, mood, romanStr}
+let current = null; // {chords: [{name, roman, rootMidi, tones:[midi]}], melody: [{midi, beats}], bass: [{midi}], keyName, scale, mood, romanStr}
 
 function build() {
   const key = KEYS[Number(keySel.value)];
@@ -150,7 +168,12 @@ function build() {
     ];
     pattern.forEach(m => melody.push({midi: Math.min(m, 96), beats: 1}));
   });
-  current = {chords, melody,
+  // Bassline: root-driven eighth notes under each bar's chord.
+  const bass = [];
+  chords.forEach(ch => {
+    BASS_PATTERN.forEach(idx => bass.push({midi: ch.tones[idx] - 12}));
+  });
+  current = {chords, melody, bass,
     keyName: key.name, scale: scaleSel.value, mood,
     romanStr: romans.join(" – ")};
   render();
@@ -158,6 +181,34 @@ function build() {
 
 function noteName(midi) {
   return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+}
+
+// One 2-octave keyboard (C4–B5) with the chord's pitch classes lit:
+// root in yellow, the other chord tones in blue.
+function makeKeyboard(ch) {
+  const kb = document.createElement("div");
+  kb.className = "kb";
+  const tonePcs = new Set(ch.tones.map(m => m % 12));
+  const rootPc = ch.rootMidi % 12;
+  const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+  const whites = [];
+  for (let oct = 0; oct < 2; oct++) WHITE_PCS.forEach(pc => whites.push(pc + oct * 12));
+  whites.forEach(pc => {
+    const w = document.createElement("div");
+    w.className = "wkey" + (pc % 12 === rootPc ? " root" : tonePcs.has(pc % 12) ? " on" : "");
+    kb.appendChild(w);
+  });
+  whites.forEach((pc, i) => {
+    if (i + 1 >= whites.length) return;
+    if ((whites[i + 1] - pc) === 2) {
+      const bpc = (pc + 1) % 12;
+      const b = document.createElement("div");
+      b.className = "bkey" + (bpc === rootPc ? " root" : tonePcs.has(bpc) ? " on" : "");
+      b.style.left = ((i + 1) / whites.length * 100) + "%";
+      kb.appendChild(b);
+    }
+  });
+  return kb;
 }
 
 function render() {
@@ -180,6 +231,20 @@ function render() {
     d.appendChild(s);
     chordRow.appendChild(d);
   });
+  const kbTitle = document.createElement("h2");
+  kbTitle.textContent = "On the piano";
+  const kbGrid = document.createElement("div");
+  kbGrid.className = "kb-grid";
+  current.chords.forEach((ch, i) => {
+    const cell = document.createElement("div");
+    cell.className = "kb-cell";
+    const lab = document.createElement("small");
+    lab.innerHTML = "Bar " + (i + 1) + " · ";
+    const b = document.createElement("b"); b.textContent = ch.name;
+    lab.appendChild(b);
+    cell.append(lab, makeKeyboard(ch));
+    kbGrid.appendChild(cell);
+  });
   const melTitle = document.createElement("h2");
   melTitle.textContent = "Melody idea";
   const mel = document.createElement("div");
@@ -189,6 +254,15 @@ function render() {
     bars.push(current.melody.slice(b * 4, b * 4 + 4).map(n => noteName(n.midi)).join("  "));
   }
   mel.textContent = bars.join("  |  ");
+  const bassTitle = document.createElement("h2");
+  bassTitle.textContent = "Bassline";
+  const bassLine = document.createElement("div");
+  bassLine.className = "melody";
+  const bbars = [];
+  for (let b = 0; b < 4; b++) {
+    bbars.push(current.bass.slice(b * 8, b * 8 + 8).map(n => noteName(n.midi)).join(" "));
+  }
+  bassLine.textContent = bbars.join("  |  ");
   const row = document.createElement("div");
   row.className = "row";
   const playBtn = document.createElement("button");
@@ -202,7 +276,7 @@ function render() {
   varBtn.textContent = "Another idea";
   varBtn.addEventListener("click", () => { variation++; build(); });
   row.append(playBtn, dlBtn, varBtn);
-  card.append(h, r, chordRow, melTitle, mel, row);
+  card.append(h, r, chordRow, kbTitle, kbGrid, melTitle, mel, bassTitle, bassLine, row);
   res.appendChild(card);
 }
 
@@ -227,10 +301,11 @@ function play() {
   current.chords.forEach((ch, bar) => {
     ch.tones.forEach(m => tone(m - 12, t0 + bar * 4 * beat, 4 * beat * 0.95));
   });
+  current.bass.forEach((n, i) => tone(n.midi, t0 + i * beat / 2, beat / 2 * 0.9));
   current.melody.forEach((n, i) => tone(n.midi, t0 + i * beat, beat * 0.9));
 }
 
-// --- MIDI writer (SMF format 1: tempo track + chords + melody) ---
+// --- MIDI writer (SMF format 1: tempo track + chords + bass + melody) ---
 function vlq(value) {
   const bytes = [value & 0x7f];
   value >>= 7;
@@ -245,7 +320,7 @@ function trackChunk(events) {
 }
 function buildMidi() {
   const TPQ = 480, BAR = TPQ * 4;
-  const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 3, (TPQ >>> 8) & 0xff, TPQ & 0xff];
+  const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 4, (TPQ >>> 8) & 0xff, TPQ & 0xff];
   const tempoTrack = trackChunk([
     [0x00, 0xff, 0x51, 0x03, 0x09, 0x27, 0xc0], // 600000 us = 100 BPM
     [0x00, 0xff, 0x2f, 0x00]
@@ -257,13 +332,20 @@ function buildMidi() {
     ch.tones.slice(1).forEach(m => chordEvents.push(0x00, 0x80, m, 0));
   });
   chordEvents.push(0x00, 0xff, 0x2f, 0x00);
+  const bassEvents = [];
+  const STEP = TPQ / 2, DUR = 200; // eighth notes
+  current.bass.forEach((n, i) => {
+    bassEvents.push(...(i === 0 ? [0x00] : vlq(STEP - DUR)), 0x92, n.midi, 100);
+    bassEvents.push(...vlq(DUR), 0x82, n.midi, 0);
+  });
+  bassEvents.push(0x00, 0xff, 0x2f, 0x00);
   const melEvents = [];
   current.melody.forEach((n, i) => {
     melEvents.push(...(i === 0 ? [0x00] : vlq(24)), 0x91, n.midi, 96);
     melEvents.push(...vlq(TPQ - 24), 0x81, n.midi, 0);
   });
   melEvents.push(0x00, 0xff, 0x2f, 0x00);
-  return new Uint8Array([...header, ...tempoTrack, ...trackChunk([chordEvents]), ...trackChunk([melEvents])]);
+  return new Uint8Array([...header, ...tempoTrack, ...trackChunk([chordEvents]), ...trackChunk([bassEvents]), ...trackChunk([melEvents])]);
 }
 function downloadMidi() {
   if (!current) return;

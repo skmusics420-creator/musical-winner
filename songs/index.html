@@ -33,10 +33,22 @@
   .song {
     background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
     padding: 18px 20px; margin-bottom: 16px;
+    display: flex; gap: 16px; align-items: flex-start;
   }
+  .song .art {
+    width: 96px; height: 96px; flex: 0 0 96px; object-fit: cover;
+    border-radius: 8px; border: 1px solid var(--line);
+  }
+  .song .body { flex: 1; min-width: 0; }
   .song h2 { margin: 0 0 2px; font-size: 1.2rem; }
   .song .artist { color: var(--muted); margin: 0 0 12px; }
   .song audio { width: 100%; }
+  .song .share {
+    margin-top: 10px; font: inherit; font-size: 0.88rem; cursor: pointer;
+    color: var(--text); background: hsl(200, 10%, 18%);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 40px;
+  }
+  .song .share:hover { filter: brightness(1.15); }
   .empty {
     text-align: center; color: var(--muted); padding: 48px 20px;
     border: 1px dashed var(--line); border-radius: 12px;
@@ -64,15 +76,42 @@
       }
       list.innerHTML = "";
       songs.forEach(s => {
+        const slug = (s.title || "song").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
         const div = document.createElement("div");
         div.className = "song";
+        div.id = "song-" + slug;
+        if (s.art) {
+          const img = document.createElement("img");
+          img.className = "art"; img.src = s.art; img.alt = "";
+          img.loading = "lazy";
+          div.appendChild(img);
+        }
+        const body = document.createElement("div");
+        body.className = "body";
         const h = document.createElement("h2"); h.textContent = s.title || "Untitled";
         const a = document.createElement("p"); a.className = "artist"; a.textContent = s.artist || "";
         const audio = document.createElement("audio");
         audio.controls = true; audio.preload = "metadata"; audio.src = s.file;
-        div.append(h, a, audio);
+        const share = document.createElement("button");
+        share.className = "share"; share.textContent = "Copy link to this song";
+        share.addEventListener("click", async () => {
+          const url = location.origin + location.pathname + "#song-" + slug;
+          try {
+            await navigator.clipboard.writeText(url);
+            share.textContent = "Link copied ✓";
+          } catch (e) {
+            share.textContent = url;
+          }
+          setTimeout(() => { share.textContent = "Copy link to this song"; }, 2500);
+        });
+        body.append(h, a, audio, share);
+        div.appendChild(body);
         list.appendChild(div);
       });
+      if (location.hash) {
+        const el = document.querySelector(location.hash);
+        if (el) el.scrollIntoView({block: "center"});
+      }
     })
     .catch(() => {
       document.getElementById("list").innerHTML =
