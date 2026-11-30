@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-<header>
+<header id="artist-header">
   <h1><span class="a">SK</span>-Music-<span class="b">Stu</span><span class="c">dio</span> — Songs</h1>
   <p>Finished tracks from the studio. <a href="/">Open the studio</a></p>
 </header>
@@ -65,6 +65,51 @@
   <div class="empty">Loading…</div>
 </main>
 <footer>Made with SK-Music-Studio</footer>
+<script>
+  // Artist header (optional): fill in artist.json next to this page —
+  // { "name": "…", "bio": "…", "photo": "photo.jpg",
+  //   "links": { "instagram": "https://…", "youtube": "https://…", "spotify": "https://…" } }
+  // Leave a field empty (or delete artist.json) and that part simply stays hidden.
+  fetch("artist.json", {cache: "no-cache"})
+    .then(r => r.ok ? r.json() : null)
+    .then(artist => {
+      if (!artist) return;
+      const header = document.getElementById("artist-header");
+      const has = v => typeof v === "string" && v.trim().length > 0;
+      if (has(artist.photo)) {
+        const img = document.createElement("img");
+        img.className = "photo"; img.src = artist.photo; img.alt = "";
+        header.prepend(img);
+      }
+      if (has(artist.name)) {
+        const h = document.createElement("h1");
+        h.className = "artist-name"; h.textContent = artist.name;
+        header.appendChild(h);
+        document.title = artist.name + " — Songs | SK-Music-Studio";
+      }
+      if (has(artist.bio)) {
+        const p = document.createElement("p");
+        p.className = "bio"; p.textContent = artist.bio;
+        header.appendChild(p);
+      }
+      const labels = {instagram: "Instagram", youtube: "YouTube", spotify: "Spotify",
+                      tiktok: "TikTok", x: "X", soundcloud: "SoundCloud", website: "Website"};
+      const links = artist.links || {};
+      const chips = Object.keys(labels).filter(k => has(links[k]));
+      if (chips.length) {
+        const div = document.createElement("div");
+        div.className = "links";
+        chips.forEach(k => {
+          const a = document.createElement("a");
+          a.href = links[k]; a.textContent = labels[k];
+          a.target = "_blank"; a.rel = "noopener";
+          div.appendChild(a);
+        });
+        header.appendChild(div);
+      }
+    })
+    .catch(() => {});
+</script>
 <script>
   fetch("songs.json", {cache: "no-cache"})
     .then(r => r.json())

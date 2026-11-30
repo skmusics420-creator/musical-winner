@@ -1,14 +1,16 @@
-import {isDefined, Option} from "@opendaw/lib-std"
+import {isDefined, Option, UUID} from "@opendaw/lib-std"
 import {IndexedBox} from "@opendaw/lib-box"
 import {Harmony} from "@opendaw/lib-dsp"
-import {EffectFactories, PresetBundle, ProjectBundle, StudioPreferences} from "@opendaw/studio-core"
+import {AudioContentFactory, EffectFactories, PresetBundle, ProjectBundle, StudioPreferences} from "@opendaw/studio-core"
 import {
     AudioUnitBoxAdapter,
     InstrumentFactories,
     PresetDecoder,
-    PresetHeader
+    PresetHeader,
+    Sample,
+    TrackType
 } from "@opendaw/studio-adapters"
-import {AudioUnitBox} from "@opendaw/studio-boxes"
+import {AudioFileBox, AudioUnitBox} from "@opendaw/studio-boxes"
 import {AudioUnitType} from "@opendaw/studio-enums"
 import {StudioService} from "@/service/StudioService"
 import {NeuralDemux} from "@/service/NeuralDemux.tsx"
@@ -56,7 +58,18 @@ const PRESETS: ReadonlyArray<PresetAlias> = [
     {patterns: ["lo-fi", "lofi", "lo fi"], file: "sk-lofi-chain.opb", name: "SK Lo-Fi Chain"},
     {patterns: ["mastering"], file: "sk-mastering-chain.opb", name: "SK Mastering Chain"},
     {patterns: ["vocal chain"], file: "sk-vocal-chain.opb", name: "SK Vocal Chain"},
-    {patterns: ["autotune"], file: "sk-autotune.opb", name: "SK Autotune"}
+    {patterns: ["autotune"], file: "sk-autotune.opb", name: "SK Autotune"},
+    {patterns: ["afrobeats"], file: "sk-afrobeats-vocal.opb", name: "SK Afrobeats Vocal"},
+    {patterns: ["trap"], file: "sk-trap-chain.opb", name: "SK Trap Chain"},
+    {patterns: ["drill"], file: "sk-drill-chain.opb", name: "SK Drill Chain"},
+    {patterns: ["amapiano"], file: "sk-amapiano-chain.opb", name: "SK Amapiano Chain"}
+]
+
+const GENRE_TEMPLATES: ReadonlyArray<{pattern: string, file: string, name: string}> = [
+    {pattern: "afrobeats", file: "afrobeats-template.odb", name: "Afrobeats Template"},
+    {pattern: "trap", file: "trap-template.odb", name: "Trap Template"},
+    {pattern: "drill", file: "drill-template.odb", name: "Drill Template"},
+    {pattern: "amapiano", file: "amapiano-template.odb", name: "Amapiano Template"}
 ]
 
 const INSTRUMENTS: ReadonlyArray<{readonly pattern: string, readonly key: keyof typeof InstrumentFactories.Named}> = [
@@ -79,11 +92,15 @@ export const OPERATOR_HELP = [
     "• Set tempo to 120 — any BPM; also 'set key to A minor'",
     "• Add audio track / add instrument track — a fresh track (try 'add Nano')",
     "• Add reverb to Vocals — also EQ, compressor, delay, autotune, limiter and more, on any track you name",
-    "• Apply SK Vocal Chain to Vocals — or SK Radio Vocal, SK Podcast Voice, SK Lo-Fi Chain, SK Mastering Chain, SK Autotune",
+    "• Apply SK Vocal Chain to Vocals — or SK Radio Vocal, SK Podcast Voice, SK Lo-Fi Chain, SK Mastering Chain, SK Autotune, and the genre chains (SK Afrobeats Vocal, SK Trap Chain, SK Drill Chain, SK Amapiano Chain)",
     "• Mute Vocals / solo the Beat / unmute all in words like 'mute the drums track'",
     "• Set Vocals volume to -6 dB, or 'pan the Beat left'",
     "• Rename Beat to Drums",
-    "• Open the song template / open the beat template / new project",
+    "• Open the song template / open the beat template / new project — genre templates too: open the afrobeats template (or trap, drill, amapiano)",
+    "• Set up a recording session — template, vocal chain and tempo in one go",
+    "• Set up a beat session — the beat template, ready to build on",
+    "• Master my song — the mastering chain, then export guidance",
+    "• Load beat drum loop — puts a ready beat from the library on a track",
     "• Split this song into stems — starts Neural Demux",
     "• Export the song / save the project / save a bundle",
     "• Show the mixer / show the piano roll / show the timeline",
@@ -186,6 +203,132 @@ const openBundle = async (service: StudioService, path: string, label: string): 
     await withoutTourOffer(() => service.projectProfileService.setValue(Option.wrap(profile)))
     const names = tracks(service).map(unit => unit.label).join(", ")
     return `${label} opened. Tracks: ${names || "none"}. Say 'play' to hear it, or 'list tracks' any time.`
+}
+
+// --- Beats -------------------------------------------------------------------
+// Ready-made beats live as audio files in /files/beats/ with an index.json
+// listing them ({name, file}). Loading one uses the app's real sample-import
+// path — the same code the stem importer uses (SampleService.importFile →
+// AudioFileBox → a not-stretched region on an audio track).
+
+type BeatEntry = {readonly name: string, readonly file: string}
+
+const slugify = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, "-")
+
+const fetchBeats = async (): Promise<ReadonlyArray<BeatEntry>> => {
+    try {
+        const response = await fetch("/files/beats/index.json")
+        if (!response.ok) {return []}
+        const data = await response.json()
+        return Array.isArray(data) ? data.filter(entry => isDefined(entry?.name) && isDefined(entry?.file)) : []
+    } catch {return []}
+}
+
+const loadBeat = async (service: StudioService, query: string): Promise<string> => {
+    const beats = await fetchBeats()
+    if (beats.length === 0) {
+        return "There are no beats in the beat library yet. Beats live as audio files in /files/beats/ — the dashboard's 'Beats & Drums' section explains how to add them."
+    }
+    const wanted = slugify(query.replace(/\.(wav|mp3)$/i, ""))
+    const entry = beats.find(beat => slugify(beat.name) === wanted || slugify(beat.file.replace(/\.(wav|mp3)$/i, "")) === wanted)
+        ?? beats.find(beat => slugify(beat.name).includes(wanted) || wanted.includes(slugify(beat.name)))
+    if (!isDefined(entry)) {
+        const names = beats.map(beat => `'${beat.name}'`).join(", ")
+        return `I couldn't find a beat called '${query}'. The beat library has: ${names}. Say 'load beat' plus one of those names.`
+    }
+    const response = await fetch(`/files/beats/${entry.file}`)
+    if (!response.ok) {return `I couldn't download the beat '${entry.name}' (the file didn't answer). Check your connection and try again.`}
+    const arrayBuffer = await response.arrayBuffer()
+    let sample: Sample
+    try {
+        sample = await service.sampleService.importFile({name: entry.name, arrayBuffer})
+    } catch (error) {
+        return `I couldn't load '${entry.name}' into the studio (${error instanceof Error ? error.message : String(error)}). You can drag the file onto a track by hand instead — it's in /files/beats/.`
+    }
+    await service.sampleManager.getAudioData(UUID.parse(sample.uuid)).catch(() => {})
+    const {project} = service
+    const {editing, boxGraph, api} = project
+    // Prefer an existing audio track called 'Beat'; otherwise make a fresh one.
+    const beatUnit = tracks(service).find(unit => normalize(unit.label) === "beat")
+    let trackLabel = entry.name
+    let regionUuid: Option<UUID.Bytes> = Option.None
+    editing.modify(() => {
+        let targetTrack
+        if (isDefined(beatUnit)) {
+            const candidate = beatUnit.adapter.tracks.values().at(0)
+            if (isDefined(candidate) && candidate.box.type.getValue() === TrackType.Audio) {
+                targetTrack = candidate.box
+                trackLabel = beatUnit.label
+            }
+        }
+        if (!isDefined(targetTrack)) {
+            const product = api.createInstrument(InstrumentFactories.Tape)
+            product.instrumentBox.label.setValue(entry.name)
+            targetTrack = product.trackBox
+            trackLabel = entry.name
+        }
+        const uuid = UUID.parse(sample.uuid)
+        const audioFileBox = boxGraph.findBox<AudioFileBox>(uuid)
+            .unwrapOrElse(() => AudioFileBox.create(boxGraph, uuid, box => {
+                box.fileName.setValue(entry.name)
+                box.startInSeconds.setValue(0)
+                box.endInSeconds.setValue(sample.duration)
+            }))
+        const region = AudioContentFactory.createNotStretchedRegion({
+            boxGraph, sample, audioFileBox, position: 0, targetTrack
+        })
+        regionUuid = Option.wrap(region.address.uuid)
+    })
+    const landed = regionUuid.nonEmpty() && boxGraph.findBox(regionUuid.unwrap()).nonEmpty()
+    if (!landed) {return `That didn't work — the beat '${entry.name}' was imported but the clip didn't land on a track. Try dragging the file from /files/beats/ onto a track by hand.`}
+    return `Done — beat '${entry.name}' is on the '${trackLabel}' track, starting at the top. Say 'play' to hear it, then add your melody and vocals around it.`
+}
+
+const presetByFile = (file: string): PresetAlias => PRESETS.find(preset => preset.file === file) as PresetAlias
+
+const failedStep = (reply: string): boolean => reply.includes("couldn't") || reply.startsWith("Cancelled") || reply.startsWith("That didn't work")
+
+// --- Macros: several steps, one command. Each step reports its own line; a
+// failed step stops the macro and says which one failed. ----------------------
+
+const macroRecordingSession = async (service: StudioService): Promise<string> => {
+    const lines: Array<string> = []
+    const opened = await openBundle(service, "/files/song-template.odb", "Song Template")
+    if (failedStep(opened)) {return `Recording session stopped at step 1 (open the template): ${opened}`}
+    lines.push(`Step 1 of 4 — ${opened}`)
+    const chained = await applyPreset(service, presetByFile("sk-vocal-chain.opb"), Option.wrap("Vocals"))
+    if (failedStep(chained)) {
+        lines.push(`Step 2 of 4 — the vocal chain didn't load: ${chained}`)
+        lines.push("The session stopped there. The template is open, so you can carry on by hand from step 2.")
+        return lines.join("\n")
+    }
+    lines.push(`Step 2 of 4 — ${chained}`)
+    const {project} = service
+    project.editing.modify(() => project.api.setBpm(120))
+    const bpm = Math.round(project.timelineBoxAdapter.box.bpm.getValue())
+    lines.push(`Step 3 of 4 — tempo set to ${bpm} BPM (say 'set tempo to …' if your song is faster or slower).`)
+    lines.push("Step 4 of 4 — you're ready: arm the Vocals track (the round button on the track), then say 'record'. Quiet room, mic a hand-span away, gain below the red.")
+    lines.push("Your recording session is set up.")
+    return lines.join("\n")
+}
+
+const macroBeatSession = async (service: StudioService): Promise<string> => {
+    const opened = await openBundle(service, "/files/beat-template.odb", "Beat Template")
+    if (failedStep(opened)) {return `Beat session stopped at step 1 (open the template): ${opened}`}
+    const names = tracks(service).map(unit => unit.label).join(", ")
+    return `${opened}\nBeat session ready — tracks: ${names}. Say 'load beat drum loop' to drop a ready beat on a track, or drag your own beat onto the Loops track. Then say 'play'.`
+}
+
+const macroMasterSong = async (service: StudioService): Promise<string> => {
+    const noProject = needProject(service)
+    if (noProject.nonEmpty()) {return noProject.unwrap()}
+    const mastered = await applyPreset(service, presetByFile("sk-mastering-chain.opb"), Option.wrap("master"))
+    if (failedStep(mastered)) {return `Mastering stopped at step 1 (the mastering chain): ${mastered}`}
+    return [
+        `Step 1 of 2 — ${mastered}`,
+        "Step 2 of 2 — export it: say 'export the song', choose WAV, and save the file.",
+        "Loudness: for Spotify and YouTube aim for about −14 LUFS overall. After exporting, drop the file into the Master Checker (dashboard, Tools) and it will tell you if you're on target."
+    ].join("\n")
 }
 
 const applyPreset = async (service: StudioService, preset: PresetAlias, targetQuery: Option<string>): Promise<string> => {
@@ -336,6 +479,18 @@ const KB: ReadonlyArray<KbEntry> = [
         answer: "Mastering: put the SK Mastering Chain (Revamp EQ + Maximizer) on your main track or the output — tell me 'apply SK Mastering Chain to master'. Aim for about −14 LUFS for Spotify/YouTube, and keep peaks just under 0 dB so nothing clips."
     },
     {
+        patterns: [/load.*beat/, /beat library/, /ready.*beat/, /which beats/, /what beats/],
+        answer: "Ready beats live in the beat library (/files/beats/). Tell me 'load beat drum loop' or 'load beat bass line' and I'll put it on a track for you. More beats can be added as audio files in /files/beats/ — the dashboard's 'Beats & Drums' section explains how."
+    },
+    {
+        patterns: [/check.*(loud|master)/, /loudness.*check/, /master checker/, /how loud/],
+        answer: "The Master Checker (dashboard → Tools, or /master-check/) measures your exported song in the browser: overall loudness in LUFS plus the peak, with plain verdicts for Spotify/YouTube (−14 LUFS) and Apple Music (−16 LUFS). Export first, then drop the file in."
+    },
+    {
+        patterns: [/chop/, /slice/, /chopper/],
+        answer: "The Sample Chopper (dashboard → Tools, or /chopper/) cuts a loop into slices in your browser — equal parts or on the hits — and downloads them as WAVs. Drag the slices onto a track in the studio, or into the Nano sampler or a Playfield instrument, and rearrange them into your own beat."
+    },
+    {
         patterns: [/who are you/, /what are you/, /what can you do/, /help/],
         answer: OPERATOR_HELP
     }
@@ -388,12 +543,47 @@ const dispatch = async (service: StudioService, text: string, input: string): Pr
         if (answer.nonEmpty()) {return answer.unwrap()}
     }
 
+    // --- Macros (several steps in one command) --------------------------------
+    if (/\bset ?up\b[^.]*\brecording session\b/.test(text) || /\brecording session\b/.test(text)) {
+        return macroRecordingSession(service)
+    }
+    if (/\bset ?up\b[^.]*\bbeat session\b/.test(text) || /\bbeat session\b/.test(text)) {
+        return macroBeatSession(service)
+    }
+    if (/\bmaster (my|the|this) song\b/.test(text) || text === "master it" || /\bmaster the song\b/.test(text)) {
+        return macroMasterSong(service)
+    }
+
+    // --- Load a beat by name -----------------------------------------------------
+    const loadBeatMatch = !text.includes("template")
+        ? (text.match(/\bload\b[^.]*\bbeat\b[^.]*$/) ?? text.match(/\bbeat called\s+(.+)$/))
+        : null
+    if (loadBeatMatch) {
+        const noProject = needProject(service)
+        if (noProject.nonEmpty()) {return noProject.unwrap()}
+        const name = text
+            .replace(/\b(load|put|add|get|fetch|the|a|an|beat|called|please|on|onto|track|in|into|studio)\b/g, " ")
+            .replace(/\s+/g, " ").trim()
+        if (name.length === 0) {
+            const beats = await fetchBeats()
+            const names = beats.map(beat => `'${beat.name}'`).join(", ")
+            return beats.length > 0
+                ? `Which beat? The library has: ${names}. Say 'load beat' plus the name.`
+                : "There are no beats in the beat library yet — the dashboard's 'Beats & Drums' section explains how to add them."
+        }
+        return loadBeat(service, name)
+    }
+
     // --- Project-level commands (also work without an open project) ---------
     if (/\b(song template)\b/.test(text) && /\b(open|load|use|start|get)\b/.test(text)) {
         return openBundle(service, "/files/song-template.odb", "Song Template")
     }
     if (/\b(beat template)\b/.test(text) && /\b(open|load|use|start|get)\b/.test(text)) {
         return openBundle(service, "/files/beat-template.odb", "Beat Template")
+    }
+    const genreTemplate = GENRE_TEMPLATES.find(entry => text.includes(entry.pattern))
+    if (genreTemplate && /\btemplate\b/.test(text) && /\b(open|load|use|start|get)\b/.test(text)) {
+        return openBundle(service, `/files/${genreTemplate.file}`, genreTemplate.name)
     }
     if (/\bnew project\b/.test(text) || /\bcreate (a )?project\b/.test(text) || /\bstart (a )?new song\b/.test(text)) {
         await withoutTourOffer(() => service.newProject())

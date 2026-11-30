@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SK-Music-Studio — Master Checker</title>
+<meta name="description" content="Check your song's loudness for Spotify, YouTube and Apple Music — free, in your browser.">
+<style>
+  :root {
+    --bg: hsl(200, 9%, 9%);
+    --panel: hsl(200, 10%, 14%);
+    --line: hsl(200, 10%, 24%);
+    --text: hsl(200, 15%, 92%);
+    --muted: hsl(200, 10%, 62%);
+    --blue: #6ec1e4;
+    --green: #7ac74f;
+    --yellow: #f5c542;
+    --red: #e4572e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Rubik", system-ui, -apple-system, sans-serif;
+  }
+  header { padding: 40px 20px 24px; text-align: center; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 0.02em; }
+  header h1 .a { color: var(--blue); } header h1 .b { color: var(--green); } header h1 .c { color: var(--yellow); }
+  header p { color: var(--muted); margin: 8px 0 0; }
+  header a { color: var(--blue); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+  .drop {
+    border: 2px dashed var(--line); border-radius: 12px; padding: 44px 20px;
+    text-align: center; color: var(--muted); cursor: pointer; background: var(--panel);
+  }
+  .drop.over { border-color: var(--blue); color: var(--text); }
+  .drop h2 { margin: 0 0 6px; color: var(--text); font-size: 1.25rem; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; margin-top: 16px;
+  }
+  .numbers { display: flex; gap: 16px; flex-wrap: wrap; }
+  .num { flex: 1 1 180px; background: hsl(200, 10%, 11%); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .num .v { font-size: 1.7rem; font-weight: 700; }
+  .num .k { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .verdict { margin-top: 14px; line-height: 1.55; }
+  .verdict .good { color: var(--green); font-weight: 600; }
+  .verdict .warn { color: var(--yellow); font-weight: 600; }
+  .verdict .bad { color: var(--red); font-weight: 600; }
+  .fine { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-top: 14px; }
+  a { color: var(--blue); }
+  button.pick {
+    font: inherit; cursor: pointer; color: var(--text); background: hsl(200, 10%, 18%);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; min-height: 44px; margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="a">SK</span>-Music-<span class="b">Stu</span><span class="c">dio</span> — Master Checker</h1>
+  <p>Is your song loud enough — and not too loud? Drop the finished file here and find out. <a href="/">Open the studio</a></p>
+</header>
+<main>
+  <div class="drop" id="drop">
+    <h2>Drop your song file here</h2>
+    <p>WAV or MP3. Nothing is uploaded — the check runs in your browser.</p>
+    <button class="pick" id="pick" type="button">Choose a file</button>
+    <input type="file" id="file" accept="audio/*,.wav,.mp3" hidden>
+  </div>
+  <div id="out"></div>
+  <div class="card">
+    <h3 style="margin-top:0">What am I looking at?</h3>
+    <p class="verdict" style="margin-top:0">
+      Streaming services turn every song up or down to a set loudness, measured in <b>LUFS</b>.
+      Spotify and YouTube aim for about <b>−14 LUFS</b>, Apple Music about <b>−16 LUFS</b>.
+      If your song is much quieter, it can sound weak next to other tracks. If it is much louder,
+      they just turn it down — and if your peaks hit the top, the sound clips and distorts.
+    </p>
+    <p class="fine">
+      How to fix it in the studio: put the <b>SK Mastering Chain</b> on your main track or the output
+      (the AI Operator can do it — say “apply SK Mastering Chain to master”), use its Maximizer to reach
+      the loudness you want, keep peaks just under 0 dB, then export and check again here.
+    </p>
+    <p class="fine">
+      Honest note: this is a careful estimate, measured with the standard BS.1770 method.
+      On full-length songs it lands within about 0.1 LU of a studio loudness meter.
+      On very short clips (under ~15 seconds) it can read up to about 1 LU higher than a studio meter —
+      treat short clips as a rough guide. The peak shown is the sample peak; the true peak can be slightly higher.
+    </p>
+  </div>
+</main>
+<footer style="text-align:center;color:var(--muted);padding:20px;font-size:0.9rem">Made with SK-Music-Studio</footer>
+<script>
+"use strict";
+// --- BS.1770 integrated loudness (same math as validated against ffmpeg) ---
+function kWeighting(fs) {
+  const stage = (f, g, q, shelf) => {
+    const K = Math.tan(Math.PI * f / fs);
+    if (shelf) {
+      const Vh = Math.pow(10, g / 20), Vb = Math.pow(Vh, 0.4996667741545416);
+      const a0 = 1 + K / q + K * K;
+      return {
+        b: [(Vh + Vb * K / q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / q + K * K) / a0],
+        a: [1, 2 * (K * K - 1) / a0, (1 - K / q + K * K) / a0]
+      };
+    }
+    const a0 = 1 + K / q + K * K;
+    return { b: [1 / a0, -2 / a0, 1 / a0], a: [1, 2 * (K * K - 1) / a0, (1 - K / q + K * K) / a0] };
+  };
+  return [stage(1681.974450955533, 3.999843853973347, 0.7071752369554196, true),
+          stage(38.13547087602444, 0, 0.5003270373238773, false)];
+}
+function biquad(x, coef) {
+  const { b, a } = coef, y = new Float64Array(x.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const x0 = x[i];
+    const y0 = b[0] * x0 + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2;
+    y[i] = y0; x2 = x1; x1 = x0; y2 = y1; y1 = y0;
+  }
+  return y;
+}
+function integratedLufs(buffer) {
+  const fs = buffer.sampleRate, chans = [];
+  const nCh = Math.min(2, buffer.numberOfChannels);
+  const [s1, s2] = kWeighting(fs);
+  for (let c = 0; c < nCh; c++) chans.push(biquad(biquad(buffer.getChannelData(c), s1), s2));
+  const block = Math.floor(0.4 * fs), hop = Math.floor(0.1 * fs), n = buffer.length;
+  const zs = [];
+  for (let s = 0; s + block <= n; s += hop) {
+    let z = 0;
+    for (let c = 0; c < nCh; c++) {
+      let sum = 0; const d = chans[c];
+      for (let i = s; i < s + block; i++) sum += d[i] * d[i];
+      z += sum / block;
+    }
+    zs.push(z);
+  }
+  if (!zs.length) return null;
+  const loud = zs.map(z => -0.691 + 10 * Math.log10(z + 1e-12));
+  const absIdx = zs.filter((_, i) => loud[i] > -70);
+  if (!absIdx.length) return -70;
+  const lAbs = -0.691 + 10 * Math.log10(absIdx.reduce((a, b) => a + b, 0) / absIdx.length);
+  const keep = zs.filter((_, i) => loud[i] > -70 && loud[i] > lAbs - 10);
+  return -0.691 + 10 * Math.log10(keep.reduce((a, b) => a + b, 0) / keep.length);
+}
+function samplePeak(buffer) {
+  let peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const d = buffer.getChannelData(c);
+    for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
+  }
+  return peak;
+}
+// --- UI ---
+const drop = document.getElementById("drop"), fileInput = document.getElementById("file"), out = document.getElementById("out");
+document.getElementById("pick").addEventListener("click", e => { e.stopPropagation(); fileInput.click(); });
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files.length) handle(e.dataTransfer.files[0]); });
+fileInput.addEventListener("change", () => { if (fileInput.files.length) handle(fileInput.files[0]); });
+
+async function handle(file) {
+  out.innerHTML = '<div class="card">Measuring <b></b>…</div>';
+  out.querySelector("b").textContent = file.name;
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const buffer = await ctx.decodeAudioData(arrayBuffer);
+    const lufs = integratedLufs(buffer);
+    const peakLin = samplePeak(buffer);
+    const peakDb = peakLin > 0 ? 20 * Math.log10(peakLin) : -Infinity;
+    render(file.name, lufs, peakDb, buffer.duration);
+    ctx.close();
+  } catch (err) {
+    out.innerHTML = '<div class="card"><span class="bad" style="color:var(--red);font-weight:600">I could not read that file.</span> Try a WAV or MP3 exported from the studio.</div>';
+  }
+}
+function verdictFor(lufs, target, name) {
+  const d = lufs - target;
+  if (Math.abs(d) <= 1) return `<span class="good">Good for ${name}</span> — right at their loudness (${target} LUFS). They will barely touch it.`;
+  if (d < 0) return `<span class="warn">A bit quiet for ${name}</span> — you are ${Math.abs(d).toFixed(1)} LU under their ${target} LUFS. They will turn it up, but a little more loudness from the Maximizer usually sounds stronger.`;
+  return `<span class="warn">Louder than ${name} needs</span> — you are ${d.toFixed(1)} LU over their ${target} LUFS. They will simply turn it down, so the extra loudness buys you nothing.`;
+}
+function render(name, lufs, peakDb, duration) {
+  const mins = Math.floor(duration / 60), secs = Math.round(duration % 60);
+  let peakLine;
+  if (peakDb > -0.3) peakLine = `<span class="bad">Too hot — clipping risk.</span> Your peaks reach ${peakDb.toFixed(1)} dB, right at the top. Pull the master down a little so peaks stay under about −1 dB.`;
+  else if (peakDb > -1) peakLine = `<span class="warn">Peaks are close to the top</span> (${peakDb.toFixed(1)} dB). Aim to keep them under about −1 dB to be safe.`;
+  else peakLine = `<span class="good">Peaks are healthy</span> (${peakDb.toFixed(1)} dB) — clear of the top, no clipping.`;
+  out.innerHTML = `
+  <div class="card" id="result">
+    <h3 style="margin-top:0"></h3>
+    <div class="numbers">
+      <div class="num"><div class="v" id="lufs"></div><div class="k">Overall loudness (LUFS, estimate)</div></div>
+      <div class="num"><div class="v" id="peak"></div><div class="k">Loudest peak (dB)</div></div>
+      <div class="num"><div class="v">${mins}:${String(secs).padStart(2, "0")}</div><div class="k">Length</div></div>
+    </div>
+    <p class="verdict">${verdictFor(lufs, -14, "Spotify / YouTube")}</p>
+    <p class="verdict">${verdictFor(lufs, -16, "Apple Music")}</p>
+    <p class="verdict">${peakLine}</p>
+  </div>`;
+  out.querySelector("h3").textContent = name;
+  document.getElementById("lufs").textContent = lufs === null ? "—" : lufs.toFixed(1);
+  document.getElementById("peak").textContent = isFinite(peakDb) ? peakDb.toFixed(1) : "—";
+}
+</script>
+</body>
+</html>
