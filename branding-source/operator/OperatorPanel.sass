@@ -1,0 +1,107 @@
+component
+  position: fixed
+  top: 52px
+  right: 10px
+  width: 360px
+  max-width: calc(100vw - 20px)
+  height: min(620px, calc(100vh - 64px))
+  display: flex
+  flex-direction: column
+  background-color: #191d21
+  color: #e8eaed
+  border: 1px solid rgba(255, 255, 255, 0.22)
+  border-radius: 10px
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55)
+  z-index: 9000
+  font-size: 13px
+  overflow: hidden
+
+  > header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 10px 12px
+    background-color: rgba(255, 255, 255, 0.06)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12)
+
+    > h3
+      margin: 0
+      font-size: 14px
+      letter-spacing: 0.02em
+
+    > button.op-close
+      background: none
+      border: none
+      color: inherit
+      font-size: 14px
+      cursor: pointer
+      padding: 4px 8px
+      border-radius: 6px
+
+      &:hover
+        background-color: rgba(255, 255, 255, 0.12)
+
+  > div.op-examples
+    padding: 8px 12px
+    font-size: 11.5px
+    line-height: 1.45
+    opacity: 0.75
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08)
+
+  > div.op-messages
+    flex: 1
+    overflow-y: auto
+    padding: 10px
+    display: flex
+    flex-direction: column
+    row-gap: 8px
+
+    > div.op-bubble
+      max-width: 92%
+      padding: 8px 10px
+      border-radius: 10px
+      line-height: 1.5
+      white-space: pre-line
+      word-break: break-word
+
+      &.user
+        align-self: flex-end
+        background-color: #2b4d6f
+
+      &.operator
+        align-self: flex-start
+        background-color: rgba(255, 255, 255, 0.08)
+
+  > div.op-input-row
+    display: flex
+    column-gap: 8px
+    padding: 10px
+    border-top: 1px solid rgba(255, 255, 255, 0.12)
+
+    > input.op-input
+      flex: 1
+      min-width: 0
+      padding: 10px
+      font-size: 13.5px
+      color: #e8eaed
+      background-color: rgba(255, 255, 255, 0.07)
+      border: 1px solid rgba(255, 255, 255, 0.25)
+      border-radius: 8px
+      outline: none
+
+      &:focus
+        border-color: rgba(120, 180, 255, 0.8)
+
+    > button.op-send
+      padding: 10px 16px
+      min-height: 42px
+      font-size: 13.5px
+      color: #0e1512
+      background-color: #7dd87d
+      border: none
+      border-radius: 8px
+      cursor: pointer
+      font-weight: 600
+
+      &:hover
+        background-color: #93e693

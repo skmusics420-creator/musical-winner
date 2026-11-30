@@ -24,6 +24,7 @@ import {CaptureMidiButton} from "@/ui/header/CaptureMidiButton"
 import {MidiAccessButton} from "@/ui/header/MidiAccessButton"
 import {TourAnchors} from "@/ui/tour/TourAnchors"
 import {Checkbox} from "@/ui/components/Checkbox"
+import {toggleOperatorPanel} from "@/ui/operator/OperatorPanel"
 
 const className = Html.adoptStyleSheet(css, "Header")
 
@@ -79,6 +80,14 @@ export const Header = ({lifecycle, service}: Construct) => {
             <Icon symbol={IconSymbol.Search}/>
         </Checkbox>
     )
+    const operator: HTMLElement = (
+        <button type="button"
+                title="AI Operator — type what you want the studio to do"
+                style="padding:5px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(125,216,125,0.16);color:#b7ecb7;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap;min-height:26px">
+            AI Operator
+        </button>
+    )
+    lifecycle.own(Events.subscribe(operator, "click", () => toggleOperatorPanel(service)))
     TourAnchors.register(lifecycle, manuals, "manuals")
     TourAnchors.register(lifecycle, transport, "transport")
     TourAnchors.register(lifecycle, timecodes, "timecodes")
@@ -93,6 +102,7 @@ export const Header = ({lifecycle, service}: Construct) => {
             <div style={{display: "flex", alignItems: "center", columnGap: "4px"}}>
                 {manuals}
                 {spotlight}
+                {operator}
             </div>
             <hr/>
             <Group onInit={element => StudioPreferences.catchupAndSubscribe(enabled =>
