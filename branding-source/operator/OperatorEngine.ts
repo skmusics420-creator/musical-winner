@@ -737,12 +737,20 @@ const dispatch = async (service: StudioService, text: string, input: string): Pr
         const value = parseFloat(volumeMatch[2])
         const box = unit.adapter.box
         if (volumeMatch[3] === "%") {
-            project.editing.modify(() => box.volume.setValue(Math.min(1, Math.max(0, value / 100))))
-            return `'${unit.label}' volume set to ${value}%.`
+            // box.volume stores decibels (see DawProjectExporter: dbToGain(box.volume)).
+            // A percent is a fader position, so convert position -> dB with the same
+            // mapping the UI fader uses before writing the field.
+            const position = Math.min(1, Math.max(0, value / 100))
+            const db = AudioUnitBoxAdapter.VolumeMapper.y(position)
+            project.editing.modify(() => box.volume.setValue(db))
+            return `'${unit.label}' volume set to ${value}% (${db.toFixed(1)} dB).`
         }
-        const unitValue = AudioUnitBoxAdapter.VolumeMapper.x(value)
-        project.editing.modify(() => box.volume.setValue(unitValue))
-        const actual = AudioUnitBoxAdapter.VolumeMapper.y(box.volume.getValue())
+        // box.volume stores decibels directly — write the dB value itself and read
+        // the field back as-is (applying the fader mapping here would store a
+        // normalised 0..1 value in a decibel field).
+        const db = Math.max(-96.0, Math.min(6.0, value))
+        project.editing.modify(() => box.volume.setValue(db))
+        const actual = box.volume.getValue()
         return `'${unit.label}' volume set to ${actual.toFixed(1)} dB.`
     }
     const panMatch = text.match(/\bpan\s+(.+?)\s+(left|right|center|centre)\b/) ??
@@ -752,7 +760,8 @@ const dispatch = async (service: StudioService, text: string, input: string): Pr
         if (isDefined(target.error)) {return target.error}
         const unit = target.unit as Unit
         const pan = panMatch[2] === "left" ? -0.75 : panMatch[2] === "right" ? 0.75 : 0
-        project.editing.modify(() => unit.adapter.box.panning.setValue((pan + 1) / 2))
+        // box.panning stores a bipolar value (-1..+1, 0 = center) — write it directly.
+        project.editing.modify(() => unit.adapter.box.panning.setValue(pan))
         return `'${unit.label}' panned ${panMatch[2] === "centre" ? "center" : panMatch[2]}.`
     }
 
