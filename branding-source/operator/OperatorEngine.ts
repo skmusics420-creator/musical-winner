@@ -675,7 +675,14 @@ const dispatch = async (service: StudioService, text: string, input: string): Pr
         })
         return `Your tracks:\n${lines.join("\n")}`
     }
-    if (/\badd\b[^.]*\b(audio|tape) track\b/.test(text) || /\bnew audio track\b/.test(text)) {
+    // "add EQ to Audio Track" names the default track, it is not a request for
+    // a new track: an effect (or preset) add aimed at a track with to/on/onto
+    // must fall through to the effects/preset handling below instead of
+    // creating a fresh track here. Plain "add audio track" has no effect and
+    // no target, so it still creates a track.
+    const effectOrPresetAdd = (matchEffect(text).nonEmpty() || matchPreset(text).nonEmpty())
+        && /\b(to|on|onto)\b/.test(text)
+    if (!effectOrPresetAdd && (/\badd\b[^.]*\b(audio|tape) track\b/.test(text) || /\bnew audio track\b/.test(text))) {
         let label = ""
         project.editing.modify(() => {
             const product = project.api.createInstrumentAt(InstrumentFactories.Tape,
@@ -685,7 +692,9 @@ const dispatch = async (service: StudioService, text: string, input: string): Pr
         return `Audio track added ('${label}') — drag audio files onto it, or arm it and record. Say 'rename ${label} to …' to name it.`
     }
     const instrumentMatch = INSTRUMENTS.find(entry => text.includes(entry.pattern) && /\b(add|create|new|insert)\b/.test(text))
-    if (isDefined(instrumentMatch) || /\badd\b[^.]*\b(instrument|synth|midi) track\b/.test(text) || /\bnew instrument\b/.test(text)) {
+    // Same guard as above: "add reverb to Nano" names an existing track, it
+    // is not a request for a new instrument track.
+    if (!effectOrPresetAdd && (isDefined(instrumentMatch) || /\badd\b[^.]*\b(instrument|synth|midi) track\b/.test(text) || /\bnew instrument\b/.test(text))) {
         const factory = isDefined(instrumentMatch) ? InstrumentFactories.Named[instrumentMatch.key] : InstrumentFactories.Nano
         let label = ""
         project.editing.modify(() => {
