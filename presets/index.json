@@ -1,0 +1,650 @@
+[
+    {
+        "uuid": "03b21182-01f7-49be-aa3b-ded8f00065ea",
+        "name": "Ring Modulator",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1776880147040,
+        "modified": 1776880147047,
+        "device": "Werkstatt"
+    },
+    {
+        "uuid": "c44a4898-d9e5-419e-8548-82c602b3587b",
+        "name": "Auto Panning",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1776881819946,
+        "modified": 1776881819952,
+        "device": "Tidal"
+    },
+    {
+        "uuid": "67ca3f16-510a-480b-bca6-249c7cf59719",
+        "name": "Hard Pump",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1776881856772,
+        "modified": 1776881856778,
+        "device": "Tidal"
+    },
+    {
+        "uuid": "7f91d45d-b869-48b9-baee-1a516e04e40e",
+        "name": "TB-303 Bassline",
+        "description": "",
+        "category": "audio-unit",
+        "created": 1776880112168,
+        "modified": 1778080619382,
+        "instrument": "Apparat"
+    },
+    {
+        "uuid": "640a9318-9e11-4b34-b791-317fc5a30dab",
+        "name": "Flanger",
+        "description": "Classic flanger",
+        "category": "audio-effect",
+        "created": 1777020097519,
+        "modified": 1777020097525,
+        "device": "Delay"
+    },
+    {
+        "uuid": "2cc4417d-79ae-4874-9ba2-94cdffce1ad3",
+        "name": "Broken Delay",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777020218511,
+        "modified": 1777020295858,
+        "device": "Delay"
+    },
+    {
+        "uuid": "57b56247-1e22-4069-a411-af1c3ebd1d25",
+        "name": "8bit",
+        "description": "Emulates retro sound",
+        "category": "audio-effect",
+        "created": 1777020465570,
+        "modified": 1777020465575,
+        "device": "Crusher"
+    },
+    {
+        "uuid": "4b0bf90a-e8e0-4287-86f6-a54282b1d571",
+        "name": "Destroy",
+        "description": "Heavy crushing",
+        "category": "audio-effect",
+        "created": 1777020523121,
+        "modified": 1777020523126,
+        "device": "Crusher"
+    },
+    {
+        "uuid": "7ca3dfdc-cbb5-43be-8136-6e42a3afd4a2",
+        "name": "Soft Wall",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777020578178,
+        "modified": 1777020578186,
+        "device": "Compressor"
+    },
+    {
+        "uuid": "4365abbd-14be-46d5-a51f-1bb98906d94a",
+        "name": "Strong Wall",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1776938186045,
+        "modified": 1776938186050,
+        "device": "Compressor"
+    },
+    {
+        "uuid": "7fa35573-97f3-4d77-bd8c-b205d47b5fe3",
+        "name": "Fold 2X",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777020604036,
+        "modified": 1777020604040,
+        "device": "Fold"
+    },
+    {
+        "uuid": "36cb2044-42ed-4f80-9024-c62d8aaae3af",
+        "name": "Violent",
+        "description": "5x folding",
+        "category": "audio-effect",
+        "created": 1777020658310,
+        "modified": 1777020658314,
+        "device": "Fold"
+    },
+    {
+        "uuid": "e98a2c5e-1614-48a4-b22d-c57383807fd3",
+        "name": "Noise Gate",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1776925604109,
+        "modified": 1776925604117,
+        "device": "Gate"
+    },
+    {
+        "uuid": "e0d1bb0d-64e3-4547-9e82-ea4bfe27e2c8",
+        "name": "Large Plate",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777021968346,
+        "modified": 1777021968354,
+        "device": "DattorroReverb"
+    },
+    {
+        "uuid": "2a35bab2-78ec-43ac-9c94-1387f25dd337",
+        "name": "Small Plate",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777021988694,
+        "modified": 1777021988697,
+        "device": "DattorroReverb"
+    },
+    {
+        "uuid": "38cf8def-5c6a-45c1-ad55-80b269ecc717",
+        "name": "Toy Piano",
+        "description": "A sample based Toy Piano",
+        "category": "instrument",
+        "created": 1777026026727,
+        "modified": 1777026026733,
+        "device": "Nano"
+    },
+    {
+        "uuid": "90b25d75-5029-4be4-811d-34a6bb198e43",
+        "name": "Reece Grains",
+        "description": "Reece sounds",
+        "category": "instrument",
+        "created": 1777026361521,
+        "modified": 1777026361527,
+        "device": "Apparat"
+    },
+    {
+        "uuid": "2eae52b4-296b-4090-bed0-3795f98089be",
+        "name": "Bounce Blobs",
+        "description": "Bouncing classic",
+        "category": "instrument",
+        "created": 1777026182921,
+        "modified": 1777026182955,
+        "device": "Vaporisateur"
+    },
+    {
+        "uuid": "b7459b5a-67ff-47ba-a4a0-7049facf0826",
+        "name": "Retro Square",
+        "description": "Classic Retro Square",
+        "category": "instrument",
+        "created": 1777028341241,
+        "modified": 1777028341262,
+        "device": "Vaporisateur"
+    },
+    {
+        "uuid": "61e0109c-8291-4690-9a45-04243b3f62e7",
+        "name": "Mono",
+        "description": "Stereo to mono",
+        "category": "audio-effect",
+        "created": 1777030152505,
+        "modified": 1777030152510,
+        "device": "StereoTool"
+    },
+    {
+        "uuid": "aacb61f9-eaef-4354-9301-b8b0c1659ea7",
+        "name": "Gain -6db",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777030184454,
+        "modified": 1777030184462,
+        "device": "StereoTool"
+    },
+    {
+        "uuid": "0ac550cc-a0d4-4517-9bf7-7f56c9dd6570",
+        "name": "Gain -3db",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777030198304,
+        "modified": 1777030198309,
+        "device": "StereoTool"
+    },
+    {
+        "uuid": "903d8411-c9a4-47ba-992b-766703b09347",
+        "name": "Invert Phase",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777030223258,
+        "modified": 1777030223268,
+        "device": "StereoTool"
+    },
+    {
+        "uuid": "4baddc0b-213a-4d5f-994a-6bbe3e286521",
+        "name": "Cut High",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777030590186,
+        "modified": 1777030590191,
+        "device": "Revamp"
+    },
+    {
+        "uuid": "6db78630-de08-42b8-b152-eef35270c90c",
+        "name": "Cut Low",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1777030575390,
+        "modified": 1777030575395,
+        "device": "Revamp"
+    },
+    {
+        "uuid": "7bd91960-410a-4c41-86c7-33d8d8d20ea0",
+        "name": "Vocal EQ",
+        "description": "Vocal EQ Cheat Sheet",
+        "category": "audio-effect",
+        "created": 1777030529215,
+        "modified": 1777030529222,
+        "device": "Revamp"
+    },
+    {
+        "uuid": "7095d4f6-737d-42b7-b182-76d512b1ac8a",
+        "name": "TR-808",
+        "description": "A collection of samples from the vintage drum machine.",
+        "category": "instrument",
+        "created": 1777031797366,
+        "modified": 1777031797380,
+        "device": "Playfield"
+    },
+    {
+        "uuid": "bdd30b37-2d5c-4c72-b72d-fe2ba65a193e",
+        "name": "TR-909",
+        "description": "A collection of samples from the vintage drum machine.",
+        "category": "instrument",
+        "created": 1777031845751,
+        "modified": 1777031845762,
+        "device": "Playfield"
+    },
+    {
+        "uuid": "41e8a1fc-b9a5-4160-a9fb-d64bfb673f09",
+        "name": "80s String",
+        "description": "Synthwave starting point",
+        "category": "instrument",
+        "created": 1777537964447,
+        "modified": 1777537964461,
+        "device": "Apparat"
+    },
+    {
+        "uuid": "fe0fb565-964d-4755-97ba-339d74abdef4",
+        "name": "String Pad",
+        "description": "Warm 70s pad",
+        "category": "instrument",
+        "created": 1777537885817,
+        "modified": 1777537885829,
+        "device": "Apparat"
+    },
+    {
+        "uuid": "631e6463-9394-4610-b799-0ee3396f99c1",
+        "name": "Harmoniser",
+        "description": "Adds a harmonic (grain based)",
+        "category": "audio-effect",
+        "created": 1777539176074,
+        "modified": 1777539176085,
+        "device": "Werkstatt"
+    },
+    {
+        "uuid": "d90f8d36-36e6-4bb4-bbf9-f2a2c365fa2a",
+        "name": "Upright Piano",
+        "description": "Upright Piano",
+        "category": "instrument",
+        "created": 1777630676843,
+        "modified": 1777630676857,
+        "device": "Soundfont"
+    },
+    {
+        "uuid": "5afe353b-4723-42c8-aebe-03e2ae5ec3de",
+        "name": "Rhode",
+        "description": "Sample based Rhode piano",
+        "category": "instrument",
+        "created": 1777630869382,
+        "modified": 1777630869392,
+        "device": "Nano"
+    },
+    {
+        "uuid": "16b13127-6580-4f35-a7e9-18fd3a5b5d3f",
+        "name": "Retro Pluck",
+        "description": "A game-ish retro synth sound",
+        "category": "instrument",
+        "created": 1778501646439,
+        "modified": 1778501646449,
+        "device": "Vaporisateur"
+    },
+    {
+        "uuid": "66090796-c052-4ef6-9e75-fa2f5dd87ba9",
+        "name": "-3dB Direct",
+        "description": "",
+        "category": "audio-effect",
+        "created": 1778508307839,
+        "modified": 1778508307844,
+        "device": "Maximizer"
+    },
+    {
+        "uuid": "6023bee2-4a10-4604-b0a9-d3681294ef2f",
+        "name": "Brass",
+        "description": "PluginBoutique VirtualCZ",
+        "category": "instrument",
+        "created": 1785571599162,
+        "modified": 1785571652728,
+        "device": "Neon"
+    },
+    {
+        "uuid": "1fa2b765-e712-4300-bc88-a3f06479e613",
+        "name": "House Bass",
+        "description": "PluginBoutique VirtualCZ",
+        "category": "instrument",
+        "created": 1785571568185,
+        "modified": 1785571568194,
+        "device": "Neon"
+    },
+    {
+        "uuid": "26b0b451-fe5a-4c97-9d3e-557cd82c7ab5",
+        "name": "Square Bass",
+        "description": "PluginBoutique VirtualCZ",
+        "category": "instrument",
+        "created": 1785571504942,
+        "modified": 1785571504967,
+        "device": "Neon"
+    },
+    {
+        "uuid": "c8812a4d-ad4c-4abe-a9f0-1ae5c6e8aac7",
+        "name": "Zelda",
+        "description": "Zelda inspired sound sequence",
+        "category": "instrument",
+        "created": 1786002441456,
+        "modified": 1786002441472,
+        "device": "Neon"
+    },
+    {
+        "uuid": "17ead643-89ae-4790-857a-b7f294a59ce7",
+        "name": "Xylophone",
+        "description": "Xylophone",
+        "category": "instrument",
+        "created": 1786002104150,
+        "modified": 1786002104159,
+        "device": "Neon"
+    },
+    {
+        "uuid": "a2c2fb24-e731-416f-822a-98b7df69a7e4",
+        "name": "Soft Piano",
+        "description": "Vibrating e-piano sound",
+        "category": "instrument",
+        "created": 1786002202408,
+        "modified": 1786002202423,
+        "device": "Neon"
+    },
+    {
+        "uuid": "fa8b5b40-9566-43d2-b6d9-8a43020f2e6e",
+        "name": "Shimmer",
+        "description": "Dull shimmering pad",
+        "category": "instrument",
+        "created": 1786002158033,
+        "modified": 1786002158039,
+        "device": "Neon"
+    },
+    {
+        "uuid": "dcb87452-b9ba-414e-9cd3-f05e517f55c4",
+        "name": "Long Pad",
+        "description": "Retro pad",
+        "category": "instrument",
+        "created": 1786002487065,
+        "modified": 1786002487075,
+        "device": "Neon"
+    },
+    {
+        "uuid": "2c4c3a12-476a-4ffb-8600-084b70e091c3",
+        "name": "Glas",
+        "description": "Bright glas tune",
+        "category": "instrument",
+        "created": 1786002289075,
+        "modified": 1786002289086,
+        "device": "Neon"
+    },
+    {
+        "uuid": "2ee2c7f0-b260-4f0f-a517-425158217ec6",
+        "name": "Drill Fx",
+        "description": "Undefined effect sound",
+        "category": "instrument",
+        "created": 1786001983848,
+        "modified": 1786001983864,
+        "device": "Neon"
+    },
+    {
+        "uuid": "2821d76d-6deb-48d2-9354-91a8a55bd623",
+        "name": "Toms",
+        "description": "Drum sound",
+        "category": "instrument",
+        "created": 1786002323625,
+        "modified": 1786002323633,
+        "device": "Neon"
+    },
+    {
+        "uuid": "521ed0f0-ed1a-4454-ade3-10fe5e4a661e",
+        "name": "Meow",
+        "description": "😻",
+        "category": "instrument",
+        "created": 1786709412668,
+        "modified": 1786709412677,
+        "device": "Vaporisateur"
+    },
+    {
+        "uuid": "47333c0f-f9a8-48b5-8051-1b1cc7a0c852",
+        "name": "DC Blocker",
+        "description": "Ari Daniel Bradshaw\r\nhttps://github.com/aribradshaw",
+        "category": "audio-effect",
+        "created": 1787253835690,
+        "modified": 1787253835695,
+        "device": "Werkstatt"
+    },
+    {
+        "uuid": "407edb8d-7fb9-41d1-85f9-aa121a525571",
+        "name": "Smoke",
+        "description": "A synth based on pure white-noise",
+        "category": "instrument",
+        "created": 1787917794672,
+        "modified": 1787917794684,
+        "device": "Apparat"
+    },
+    {
+        "uuid": "caead116-ab2d-42a8-acbb-e592fc93e983",
+        "name": "Mono Bass",
+        "description": "Narrows the stereo image of frequencies below 240Hz.",
+        "category": "audio-effect",
+        "created": 1790228884160,
+        "modified": 1790229060082,
+        "device": "FrequencySplit"
+    },
+    {
+        "uuid": "c52efbcd-4e74-4c57-b463-7583f3e08c26",
+        "name": "Bass Roads",
+        "description": "Close to fm piano sound",
+        "category": "instrument",
+        "created": 1790666481262,
+        "modified": 1790666556003,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "7e628c43-4200-4362-97a3-f531a0c10ce8",
+        "name": "Bimmel",
+        "description": "Bright chimes.",
+        "category": "instrument",
+        "created": 1790666436505,
+        "modified": 1790666549106,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "792cd9cd-9313-4afd-9776-6842686ecd2e",
+        "name": "Brassssy 2",
+        "description": "Brass synth sound",
+        "category": "instrument",
+        "created": 1790666481247,
+        "modified": 1790666562678,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "f816e5b5-24ba-4052-8c92-6fa22d9250bf",
+        "name": "Curved Air",
+        "description": "Dreamy scifi pad",
+        "category": "instrument",
+        "created": 1790666436475,
+        "modified": 1790666567311,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "d0c7b344-85c6-4f40-95e7-29cd5b615d15",
+        "name": "DINGL 19.1",
+        "description": "Short high pitched grains",
+        "category": "instrument",
+        "created": 1790666436490,
+        "modified": 1790666436495,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "a2b9f6f9-e80c-4bb4-82d3-56afbead4fb2",
+        "name": "Dream",
+        "description": "Soft warm bass",
+        "category": "instrument",
+        "created": 1790666481273,
+        "modified": 1790666602563,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "af67ac23-d6a7-45e1-ba26-e9f1ee352ad7",
+        "name": "Galaxy",
+        "description": "Spacy tune bass with a soft tail",
+        "category": "instrument",
+        "created": 1790666325065,
+        "modified": 1790666325069,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "799c66a7-68ca-4887-a405-8235b581c367",
+        "name": "Glenda's",
+        "description": "Shimmering bass",
+        "category": "instrument",
+        "created": 1790666387883,
+        "modified": 1790666387887,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "9a3a2abd-8575-44c1-941c-bf848c6dcc60",
+        "name": "Hollow",
+        "description": "Close to a Xylophone yet more synth like",
+        "category": "instrument",
+        "created": 1790666436515,
+        "modified": 1790666635435,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "ee3a0fac-9848-440f-acdc-d142496745d5",
+        "name": "Ice.Galaxy",
+        "description": "Soft bright dreamy pad",
+        "category": "instrument",
+        "created": 1790666533805,
+        "modified": 1790666533810,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "8f106147-708c-4961-b9fb-c001709e2902",
+        "name": "Lead",
+        "description": "Wooden lead sound",
+        "category": "instrument",
+        "created": 1790666325048,
+        "modified": 1790666606115,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "cb8ee7f1-ceb6-44fa-a8cc-28a6204f5d87",
+        "name": "Leslie 5",
+        "description": "Leslie organ",
+        "category": "instrument",
+        "created": 1790666533826,
+        "modified": 1790666533831,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "48fb3ac2-968a-490b-bdc6-e0c484a4ed2b",
+        "name": "Mongolia",
+        "description": "Mongolian virtual synth sound",
+        "category": "instrument",
+        "created": 1790666387896,
+        "modified": 1790666659515,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "a1ee786f-c6a3-4886-b0d7-a8646248a09d",
+        "name": "Oberheim B3",
+        "description": "Soft pad",
+        "category": "instrument",
+        "created": 1790666533842,
+        "modified": 1790666630956,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "6350d997-a0c2-4998-909d-9ab62a1b2c0c",
+        "name": "Pan Pipe 8",
+        "description": "Virtual panpipe",
+        "category": "instrument",
+        "created": 1790666436457,
+        "modified": 1790666436467,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "2c8a4477-3dee-4756-9213-c3d1016a7929",
+        "name": "Rhodes",
+        "description": "A FM Rhodes Piano",
+        "category": "instrument",
+        "created": 1790666387849,
+        "modified": 1790666640264,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "9f01ab16-9870-401f-9db6-a84e634c7a53",
+        "name": "Stoned",
+        "description": "Nicely layered, bright synth",
+        "category": "instrument",
+        "created": 1790666481289,
+        "modified": 1790666624767,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "32431873-f04e-43f5-9d3c-d27f819fb5b3",
+        "name": "String Brass",
+        "description": "Dull string synth",
+        "category": "instrument",
+        "created": 1790666387905,
+        "modified": 1790666592320,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "c24966f3-249c-4272-a95b-bac3a8b3b3e5",
+        "name": "Thoughts",
+        "description": "Layered string wood",
+        "category": "instrument",
+        "created": 1790666387865,
+        "modified": 1790666614804,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "307558ba-7c3b-4e06-90fc-354bbed2f639",
+        "name": "Vibration",
+        "description": "Vibraphone like sound",
+        "category": "instrument",
+        "created": 1790666325013,
+        "modified": 1790666649752,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "17801592-2ad6-4d17-89c7-18e57c4ef134",
+        "name": "Woofer",
+        "description": "Brassy synth sound",
+        "category": "instrument",
+        "created": 1790666325035,
+        "modified": 1790666619153,
+        "device": "Tubular"
+    },
+    {
+        "uuid": "d43a47e9-3dbf-4218-aeee-9365bdcded37",
+        "name": "Wow",
+        "description": "Soft brassy pad",
+        "category": "instrument",
+        "created": 1790666533786,
+        "modified": 1790666609310,
+        "device": "Tubular"
+    }
+]

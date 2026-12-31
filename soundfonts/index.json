@@ -1,0 +1,53 @@
+{
+    "version": 1,
+    "updatedAt": "2026-10-06T23:27:12.811Z",
+    "folders": [
+        {
+            "name": "openDAW",
+            "soundfonts": [
+                {
+                    "uuid": "cb5f6b48-cff7-4fd4-9bf8-d302272f7641",
+                    "name": "Concert Harp",
+                    "size": 18810604,
+                    "url": "https://freepats.zenvoid.org/OrchestralStrings/harp.html",
+                    "license": "Creative Commons CC0 public domain"
+                },
+                {
+                    "uuid": "200b7d76-2fb1-44d7-9bee-34760a768319",
+                    "name": "Drawbar organ emulation",
+                    "size": 6505320,
+                    "url": "https://freepats.zenvoid.org/Organ/electric-organ.html",
+                    "license": "Creative Commons CC0 1.0"
+                },
+                {
+                    "uuid": "5dd52f72-41b0-4956-89d2-41da0c582e3e",
+                    "name": "FSS Steel String Guitar",
+                    "size": 5349124,
+                    "url": "https://freepats.zenvoid.org/Guitar/steel-acoustic-guitar.html",
+                    "license": "GNU General Public License version 3"
+                },
+                {
+                    "uuid": "0d4c08ea-8c1c-4924-b382-9084b0c8778f",
+                    "name": "Spanish classical guitar",
+                    "size": 19822546,
+                    "url": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+                    "license": "CC0 1.0 Universal"
+                },
+                {
+                    "uuid": "d9f51577-2096-4671-9067-27ca2e12b329",
+                    "name": "Upright Piano KW",
+                    "size": 57377848,
+                    "url": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+                    "license": "CC0 1.0 Universal"
+                },
+                {
+                    "uuid": "d831fab1-9aa2-4e90-8e82-dc91126ab5b5",
+                    "name": "Xylophone",
+                    "size": 4244686,
+                    "url": "https://freepats.zenvoid.org/ChromaticPercussion/xylophone.html",
+                    "license": "Creative Commons CC0 public domain"
+                }
+            ]
+        }
+    ]
+}

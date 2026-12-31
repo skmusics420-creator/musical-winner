@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29T20:09:10.155Z",
+  "folders": [
+    {
+      "name": "Community",
+      "wclaps": [
+        {
+          "uuid": "ec2622cd-dbac-4b3a-866d-ad687caeb2ed",
+          "slug": "glitchfest",
+          "name": "Glitchfest",
+          "size": 44481,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/glitchfest",
+          "credits": "Built on the CLAP headers by free-audio (MIT).",
+          "license": "MIT",
+          "plugins": [
+            {
+              "clapId": "studio.opendaw.commons.glitchfest",
+              "name": "Glitchfest",
+              "vendor": "openDAW Commons",
+              "features": [
+                "audio-effect",
+                "glitch",
+                "delay",
+                "stereo",
+                "opendaw:device-panel"
+              ]
+            }
+          ],
+          "supersedes": [
+            "6ebfc41b-9e9b-4c43-9fd5-246e84fd5688",
+            "3c574055-655b-4b9b-ab83-69018f782f93",
+            "c1846dc6-6ec1-4d01-ad3e-dd00545e2a9f"
+          ],
+          "hidden": true
+        },
+        {
+          "uuid": "6e9dc7bf-3cd9-411e-9af1-76e1b7b91c77",
+          "slug": "ott3r",
+          "name": "OTT3R",
+          "size": 37792,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/ott3r",
+          "credits": "Built on the CLAP headers by free-audio (MIT). The idea follows the OTT preset (Xfer Records, Ableton); this is an independent implementation.",
+          "license": "MIT",
+          "plugins": [
+            {
+              "clapId": "io.github.beatmaxprediction.ott3r",
+              "name": "OTT3R",
+              "vendor": "BeatMax_Prediction",
+              "features": [
+                "audio-effect",
+                "compressor",
+                "stereo",
+                "opendaw:device-panel",
+                "opendaw:device-panel-width:330"
+              ]
+            }
+          ],
+          "supersedes": [],
+          "hidden": true
+        },
+        {
+          "uuid": "aa9d9f01-7c40-43dc-a6e3-014229874d81",
+          "slug": "protracker",
+          "name": "ProTracker",
+          "size": 263074,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/protracker",
+          "credits": "ProTracker 2.3A playroutine by Peter \"Crayon\" Hanning / Mushroom Studios, 1992, public domain. Musashi 68000 emulator by Karl Stenerud (MIT). CLAP headers by free-audio (MIT). Example modules CC0.",
+          "license": "MIT",
+          "plugins": [
+            {
+              "clapId": "studio.opendaw.protracker",
+              "name": "ProTracker",
+              "vendor": "André Michelle",
+              "features": [
+                "instrument",
+                "sampler",
+                "stereo"
+              ]
+            }
+          ],
+          "supersedes": [
+            "f7cd1180-5aaa-4337-958a-b16e5c75a2b5",
+            "1d87493a-1a05-440f-9808-47c60cce2918"
+          ],
+          "hidden": true
+        },
+        {
+          "uuid": "041830d9-95c4-4c74-892a-effa73d51ece",
+          "slug": "simple-sine",
+          "name": "Simple Sine",
+          "size": 34399,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/simple-sine",
+          "credits": "Built on the CLAP headers by free-audio (MIT).",
+          "license": "CC0-1.0",
+          "plugins": [
+            {
+              "clapId": "studio.opendaw.commons.simple-sine",
+              "name": "Simple Sine",
+              "vendor": "openDAW Commons",
+              "features": [
+                "instrument",
+                "synthesizer",
+                "stereo"
+              ]
+            }
+          ],
+          "supersedes": [],
+          "hidden": true
+        },
+        {
+          "uuid": "c9075b55-ffb4-47cb-80b5-931305b68b20",
+          "slug": "spiral303",
+          "name": "Spiral303",
+          "size": 177805,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/spiral303",
+          "credits": "CLAP headers by free-audio (MIT). The DSP core is the author's own, bit-exact with the native VST3/AU/CLAP plugin; the WebAssembly build replaces JUCE with a small in-house stand-in.",
+          "license": "GPL-3.0-only",
+          "plugins": [
+            {
+              "clapId": "com.spiral303.plugin",
+              "name": "Spiral303",
+              "vendor": "Spiralfractal",
+              "features": [
+                "instrument",
+                "synthesizer",
+                "bass",
+                "lead",
+                "acid",
+                "monophonic"
+              ]
+            }
+          ],
+          "supersedes": [
+            "fdc0ca1c-913f-4673-a618-062fef02dc99"
+          ],
+          "hidden": true
+        },
+        {
+          "uuid": "6187a83d-f8f1-494c-bfda-4013bc9a1d22",
+          "slug": "xenon",
+          "name": "Xenon",
+          "size": 57766,
+          "url": "https://github.com/andremichelle/opendaw-commons/tree/main/wclaps/xenon",
+          "credits": "Built on the CLAP headers by free-audio (MIT).",
+          "license": "MIT",
+          "plugins": [
+            {
+              "clapId": "studio.opendaw.commons.xenon",
+              "name": "Xenon",
+              "vendor": "openDAW Commons",
+              "features": [
+                "instrument",
+                "synthesizer",
+                "sampler",
+                "stereo",
+                "opendaw:device-panel"
+              ]
+            }
+          ],
+          "supersedes": [
+            "29749c57-d110-4072-8bf3-89f2820d40e7",
+            "5de44616-0de0-420f-ab4e-6c969fc751b0",
+            "69654ae7-2ca6-4364-a585-36eae65104eb",
+            "7467098e-4d70-47b0-82ec-8204b78acb06",
+            "cf31fb65-736e-4299-9f1f-bd11fa184dab"
+          ],
+          "hidden": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,951 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17T05:32:41.917Z",
+  "scripts": [
+    {
+      "uuid": "2a1fb4f4-36dc-8287-8c45-ab5739790516",
+      "slug": "tb-303-sequencer",
+      "name": "303 Sequencer",
+      "description": "Generates a seeded 303 style pattern with slides, accents and rests.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "sequencer",
+        "acid",
+        "generative"
+      ],
+      "license": "CC0-1.0",
+      "url": "2a1fb4f4-36dc-8287-8c45-ab5739790516-9cf44fac94ee.js",
+      "size": 3417,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/tb-303-sequencer",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "303 Sequencer",
+        "params": 7,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "2a1fb4f4-36dc-8287-8c45-ab5739790516-1595e9f9660c.webp"
+    },
+    {
+      "uuid": "dbdd52db-abf4-8af6-9cd0-f5987ecd9e2a",
+      "slug": "acid",
+      "name": "Acid",
+      "description": "A seeded 303 line with Euclidean 808/909 drums, laid out as a 64-cycle arrangement.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "acid",
+        "generative"
+      ],
+      "license": "CC0-1.0",
+      "url": "dbdd52db-abf4-8af6-9cd0-f5987ecd9e2a-546fbff2f84f.ts",
+      "size": 15726,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/acid",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "ac14419d-300c-8932-8c0b-5af773b87121",
+      "slug": "alienator",
+      "name": "Alienator",
+      "description": "Chaos feedback, wavefolding, bit crushing, decimation and ring modulation in one chain.",
+      "author": {
+        "name": "Chaosmeister",
+        "github": "Chaosmeister"
+      },
+      "tags": [
+        "distortion",
+        "lofi"
+      ],
+      "license": "CC0-1.0",
+      "url": "ac14419d-300c-8932-8c0b-5af773b87121-d22cd6408a67.js",
+      "size": 6417,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/alienator",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Alienator",
+        "params": 9,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "ac14419d-300c-8932-8c0b-5af773b87121-8b20b1d3de05.webp"
+    },
+    {
+      "uuid": "74be568f-b331-8e2d-ae06-88efb728da6a",
+      "slug": "audio-region",
+      "name": "Audio Region",
+      "description": "Generates a chirp, imports it as a sample and places it on an audio track.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "sample",
+        "audio"
+      ],
+      "license": "CC0-1.0",
+      "url": "74be568f-b331-8e2d-ae06-88efb728da6a-f2220728cfd4.ts",
+      "size": 870,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/audio-region",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "1a16a69d-1d98-8050-9170-0197c0facfcb",
+      "slug": "beautifier",
+      "name": "Beautifier",
+      "description": "A transparent mastering enhancer with warmth, air, punch and stereo width.",
+      "author": {
+        "name": "Chaosmeister",
+        "github": "Chaosmeister"
+      },
+      "tags": [
+        "mastering"
+      ],
+      "license": "CC0-1.0",
+      "url": "1a16a69d-1d98-8050-9170-0197c0facfcb-4b5794518503.js",
+      "size": 11147,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/beautifier",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Beautifier",
+        "params": 5,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "1a16a69d-1d98-8050-9170-0197c0facfcb-1e505dbb3722.webp"
+    },
+    {
+      "uuid": "f9ea7013-1b48-8201-a4c3-25d07ceec654",
+      "slug": "c64-sid",
+      "name": "C64 SID",
+      "description": "One voice of the Commodore 64 SID chip, played polyphonically. Triangle, saw, pulse and noise with the chip's combined waveforms, hard sync and ring modulation against a partner oscillator, the SID envelope with its real rates, and the 6581 or 8580 filter with resonance. Edited in a blue C64 style view.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "chiptune",
+        "c64",
+        "retro"
+      ],
+      "license": "CC0-1.0",
+      "url": "f9ea7013-1b48-8201-a4c3-25d07ceec654-3ff276c9cb86.js",
+      "size": 32464,
+      "created": 1792748653000,
+      "modified": 1792748653000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/c64-sid",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "C64 SID",
+        "params": 22,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "f9ea7013-1b48-8201-a4c3-25d07ceec654-d1687a27fe10.webp"
+    },
+    {
+      "uuid": "2a5def2f-1d4a-8f60-b59d-2cfb6edc92c8",
+      "slug": "chaos-pad",
+      "name": "Chaos Pad",
+      "description": "An XY performance pad with several effect programs.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "performance",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "2a5def2f-1d4a-8f60-b59d-2cfb6edc92c8-1131e4f7214a.js",
+      "size": 19041,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/chaos-pad",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Chaos Pad",
+        "params": 6,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "2a5def2f-1d4a-8f60-b59d-2cfb6edc92c8-860101c363a1.webp"
+    },
+    {
+      "uuid": "c55d5701-c126-8801-9df9-919b7cfebadc",
+      "slug": "cleanup",
+      "name": "Cleanup",
+      "description": "Removes empty tracks, muted content, regions beyond the end and unused aux units.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "utility"
+      ],
+      "license": "CC0-1.0",
+      "url": "c55d5701-c126-8801-9df9-919b7cfebadc-7252193584f6.ts",
+      "size": 2459,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/cleanup",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "21e9bb71-b3ce-8ed0-9a76-0c81d1d25b5e",
+      "slug": "deminix",
+      "name": "Deminix",
+      "description": "Dial in, paste or shuffle a seed, shape the tone and start creating!",
+      "author": {
+        "name": "Chaosmeister",
+        "github": "Chaosmeister"
+      },
+      "tags": [
+        "synth",
+        "generative",
+        "random",
+        "creative"
+      ],
+      "license": "CC0-1.0",
+      "url": "21e9bb71-b3ce-8ed0-9a76-0c81d1d25b5e-31992dd12f66.js",
+      "size": 63103,
+      "created": 1792659770000,
+      "modified": 1795287238000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/deminix",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Deminix",
+        "params": 21,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "21e9bb71-b3ce-8ed0-9a76-0c81d1d25b5e-f6ddbea59c5f.webp"
+    },
+    {
+      "uuid": "357ae3a6-4604-83e1-bd39-af6b67d53f3b",
+      "slug": "echo-note-delay",
+      "name": "Echo / Note Delay",
+      "description": "Repeats every note with a delay and a velocity decay.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "delay"
+      ],
+      "license": "CC0-1.0",
+      "url": "357ae3a6-4604-83e1-bd39-af6b67d53f3b-6b3b1de6de59.js",
+      "size": 1076,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/echo-note-delay",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "Echo / Note Delay",
+        "params": 4,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "357ae3a6-4604-83e1-bd39-af6b67d53f3b-56605375c97e.webp"
+    },
+    {
+      "uuid": "18e09f01-9058-83d2-8ace-e1fb02cbe993",
+      "slug": "grain-synthesizer",
+      "name": "Grain Synthesizer",
+      "description": "Plays clouds of grains from a sample with density, size, spread and pitch.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "granular",
+        "sample"
+      ],
+      "license": "CC0-1.0",
+      "url": "18e09f01-9058-83d2-8ace-e1fb02cbe993-f7a72f72bc50.js",
+      "size": 2871,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/grain-synthesizer",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Grain Synthesizer",
+        "params": 4,
+        "samples": 1,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "18e09f01-9058-83d2-8ace-e1fb02cbe993-0085c21e613c.webp"
+    },
+    {
+      "uuid": "388bc492-3d4d-8293-b01a-3c2aef2acfdf",
+      "slug": "hard-clipper",
+      "name": "Hard Clipper",
+      "description": "Clips the signal at a threshold, with an optional soft knee and a dry/wet mix.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "distortion"
+      ],
+      "license": "CC0-1.0",
+      "url": "388bc492-3d4d-8293-b01a-3c2aef2acfdf-3438da4c0cfd.js",
+      "size": 1035,
+      "created": 1792659770000,
+      "modified": 1792674116000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/hard-clipper",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Hard Clipper",
+        "params": 3,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "388bc492-3d4d-8293-b01a-3c2aef2acfdf-5e9b7d984a37.webp"
+    },
+    {
+      "uuid": "15653d5a-eb1e-8758-bfa8-8c1c414b4769",
+      "slug": "harmonic-synth",
+      "name": "Harmonic Synth",
+      "description": "An additive synth with drawable partial levels.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "additive",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "15653d5a-eb1e-8758-bfa8-8c1c414b4769-fef7ba1f6ef7.js",
+      "size": 8823,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/harmonic-synth",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Harmonic Synth",
+        "params": 2,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "15653d5a-eb1e-8758-bfa8-8c1c414b4769-d15290900d10.webp"
+    },
+    {
+      "uuid": "0d4a0dac-3f3b-8a1d-b766-d07da4a44d53",
+      "slug": "inventory",
+      "name": "Inventory",
+      "description": "Counts everything in the current project and shows the result in a dialog.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "utility"
+      ],
+      "license": "CC0-1.0",
+      "url": "0d4a0dac-3f3b-8a1d-b766-d07da4a44d53-6b2cf5b17855.ts",
+      "size": 3811,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/inventory",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "6fe077ad-9853-875c-805f-e298cbb85df6",
+      "slug": "key-to-tonkreisel",
+      "name": "Key to Tonkreisel",
+      "description": "Translates key changes to MIDI messages for the Tonkreisel app.",
+      "author": {
+        "name": "Jörg Garbers",
+        "github": "SolfaMode"
+      },
+      "tags": [
+        "generative",
+        "key"
+      ],
+      "license": "CC0-1.0",
+      "url": "6fe077ad-9853-875c-805f-e298cbb85df6-b9224932620a.js",
+      "size": 7967,
+      "created": 1797456406000,
+      "modified": 1797456406000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/key-to-tonkreisel",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "Key to Tonkreisel",
+        "params": 9,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "6fe077ad-9853-875c-805f-e298cbb85df6-4ecb140deb41.webp"
+    },
+    {
+      "uuid": "1329f97e-ad0f-863d-bdf3-43a8bd35d84e",
+      "slug": "mixdown",
+      "name": "Mixdown",
+      "description": "Renders the current project, normalizes the peak and saves it as a wav file.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "utility",
+        "export"
+      ],
+      "license": "CC0-1.0",
+      "url": "1329f97e-ad0f-863d-bdf3-43a8bd35d84e-e4a32e38476c.ts",
+      "size": 719,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/mixdown",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "1f61bbe3-5452-87b7-81f6-55dd3a4895e2",
+      "slug": "mixdown-report",
+      "name": "Mixdown Report",
+      "description": "Renders the current project, measures the rendered audio (integrated loudness in LUFS, true peak, full-scale samples) and shows how far it is from common loudness targets. Saves the untouched mixdown as a 32-bit float wav file. Measures only, never changes the audio.",
+      "author": {
+        "name": "Nathan Renting",
+        "github": "Audio-Launch",
+        "url": "https://audiolab.tools"
+      },
+      "tags": [
+        "utility",
+        "export",
+        "loudness",
+        "education"
+      ],
+      "license": "CC0-1.0",
+      "url": "1f61bbe3-5452-87b7-81f6-55dd3a4895e2-9a481b253155.ts",
+      "size": 6861,
+      "created": 1795093764000,
+      "modified": 1795093764000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/mixdown-report",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "5360acf6-1138-8a98-817e-ae946ab9df71",
+      "slug": "nano-wavetable",
+      "name": "Nano Wavetable",
+      "description": "Builds a PADsynth wavetable and plays it with the Nano instrument.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "wavetable",
+        "sample"
+      ],
+      "license": "CC0-1.0",
+      "url": "5360acf6-1138-8a98-817e-ae946ab9df71-d7f966ed568a.ts",
+      "size": 3333,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/nano-wavetable",
+      "minApi": 1,
+      "target": "project",
+      "language": "ts",
+      "details": {}
+    },
+    {
+      "uuid": "feaff852-9209-8eeb-8112-7328264f5990",
+      "slug": "parametric-eq",
+      "name": "Parametric EQ",
+      "description": "A six band parametric equalizer with a live spectrum view.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "eq",
+        "filter",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "feaff852-9209-8eeb-8112-7328264f5990-ef965e8d8286.js",
+      "size": 19663,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/parametric-eq",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Parametric EQ",
+        "params": 1,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "feaff852-9209-8eeb-8112-7328264f5990-785d651ade0a.webp"
+    },
+    {
+      "uuid": "4dfde4ea-9bfa-80c3-9f71-bf490ea5d2f8",
+      "slug": "pitch-class-filter",
+      "name": "Pitch Class Filter",
+      "description": "Uses the current key to filter by pitch class.",
+      "author": {
+        "name": "Jörg Garbers",
+        "github": "SolfaMode"
+      },
+      "tags": [
+        "filter",
+        "key"
+      ],
+      "license": "CC0-1.0",
+      "url": "4dfde4ea-9bfa-80c3-9f71-bf490ea5d2f8-4920f723945b.js",
+      "size": 1672,
+      "created": 1797456406000,
+      "modified": 1797456406000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/pitch-class-filter",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "Pitch Class Filter",
+        "params": 12,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "4dfde4ea-9bfa-80c3-9f71-bf490ea5d2f8-f7e41c3ce059.webp"
+    },
+    {
+      "uuid": "be7c2abb-e0eb-8787-961c-774f09af0306",
+      "slug": "probability-gate",
+      "name": "Probability Gate",
+      "description": "Lets each note through with a given chance.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "random"
+      ],
+      "license": "CC0-1.0",
+      "url": "be7c2abb-e0eb-8787-961c-774f09af0306-26d5d1c86611.js",
+      "size": 385,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/probability-gate",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "Probability Gate",
+        "params": 1,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "be7c2abb-e0eb-8787-961c-774f09af0306-f65630dc7574.webp"
+    },
+    {
+      "uuid": "0d883012-754e-82eb-b716-b5ce804dfdf4",
+      "slug": "pulsate",
+      "name": "Pulsate",
+      "description": "Growing rings play a note whenever they touch, place the circles in its view.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "generative",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "0d883012-754e-82eb-b716-b5ce804dfdf4-b68eb2d6366a.js",
+      "size": 15343,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/spielwerk/pulsate",
+      "minApi": 1,
+      "target": "spielwerk",
+      "language": "js",
+      "details": {
+        "label": "Pulsate",
+        "params": 3,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "0d883012-754e-82eb-b716-b5ce804dfdf4-775f27f8aca8.webp"
+    },
+    {
+      "uuid": "7dc3a355-bf7f-81f1-8aa9-9635eebbf07f",
+      "slug": "ring-modulator",
+      "name": "Ring Modulator",
+      "description": "Multiplies the signal with a sine oscillator.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "modulation"
+      ],
+      "license": "CC0-1.0",
+      "url": "7dc3a355-bf7f-81f1-8aa9-9635eebbf07f-d139df95d30b.js",
+      "size": 631,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/ring-modulator",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Ring Modulator",
+        "params": 1,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "7dc3a355-bf7f-81f1-8aa9-9635eebbf07f-142a68ba0105.webp"
+    },
+    {
+      "uuid": "48c73eb4-e4e2-85e4-a6c6-49a8c9c5204f",
+      "slug": "rotor",
+      "name": "Rotor",
+      "description": "Nine effects, each controlled by a drawn circle that turns with the transport.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "performance",
+        "modulation",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "48c73eb4-e4e2-85e4-a6c6-49a8c9c5204f-8f56e7884177.js",
+      "size": 25484,
+      "created": 1792843489000,
+      "modified": 1792851086000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/rotor",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Rotor",
+        "params": 2,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "48c73eb4-e4e2-85e4-a6c6-49a8c9c5204f-2e5f4279d2c8.webp"
+    },
+    {
+      "uuid": "7499414a-ad0b-816d-8615-b0c84fbf4d00",
+      "slug": "simple-sine-synth",
+      "name": "Simple Sine Synth",
+      "description": "A polyphonic sine synth with attack and release.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth"
+      ],
+      "license": "CC0-1.0",
+      "url": "7499414a-ad0b-816d-8615-b0c84fbf4d00-8cede6237920.js",
+      "size": 1790,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/simple-sine-synth",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Simple Sine Synth",
+        "params": 2,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "7499414a-ad0b-816d-8615-b0c84fbf4d00-6e3b68762d17.webp"
+    },
+    {
+      "uuid": "c21ce0dc-64de-88b3-b16c-396fbfce0b29",
+      "slug": "tb-303-bass-line",
+      "name": "TB-303 Bass Line",
+      "description": "A 303 style bass voice with cutoff, resonance, envelope mod, decay and accent.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "bass",
+        "acid"
+      ],
+      "license": "CC0-1.0",
+      "url": "c21ce0dc-64de-88b3-b16c-396fbfce0b29-8c857d7fc0ba.js",
+      "size": 8543,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/tb-303-bass-line",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "TB-303 Bass Line",
+        "params": 8,
+        "samples": 0,
+        "sidechains": 0,
+        "view": false
+      },
+      "screenshot": "c21ce0dc-64de-88b3-b16c-396fbfce0b29-63ceae6ad87b.webp"
+    },
+    {
+      "uuid": "f2bb8ffe-f4cf-80b9-88d4-c4bc6e487ad8",
+      "slug": "timebrush",
+      "name": "Timebrush",
+      "description": "paintable spectral delay",
+      "author": {
+        "name": "Chaosmeister",
+        "github": "Chaosmeister"
+      },
+      "tags": [
+        "delay",
+        "spectral"
+      ],
+      "license": "CC0-1.0",
+      "url": "f2bb8ffe-f4cf-80b9-88d4-c4bc6e487ad8-9df0bc57e98f.js",
+      "size": 41736,
+      "created": 1792851704000,
+      "modified": 1792856634000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/timebrush",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "Timebrush",
+        "params": 6,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "f2bb8ffe-f4cf-80b9-88d4-c4bc6e487ad8-8b01fade88e6.webp"
+    },
+    {
+      "uuid": "4d71f5c9-03ae-8546-b1b7-8bc3de98bb93",
+      "slug": "tonematrix",
+      "name": "Tonematrix",
+      "description": "A port of the Tonematrix toy: a 16 by 16 step grid of sine voices with an echo.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "sequencer",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "4d71f5c9-03ae-8546-b1b7-8bc3de98bb93-bbaf2881a309.js",
+      "size": 18823,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/tonematrix",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Tonematrix",
+        "params": 4,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "4d71f5c9-03ae-8546-b1b7-8bc3de98bb93-edf807512ea4.webp"
+    },
+    {
+      "uuid": "bd6e71b8-d95d-8650-9e2f-fb0b344a0e54",
+      "slug": "wave-draw",
+      "name": "Wave Draw",
+      "description": "A synth that plays a single cycle waveform you draw yourself.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "bd6e71b8-d95d-8650-9e2f-fb0b344a0e54-aa496b31b7fa.js",
+      "size": 6716,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/wave-draw",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Wave Draw",
+        "params": 2,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "bd6e71b8-d95d-8650-9e2f-fb0b344a0e54-0eccd5005a08.webp"
+    },
+    {
+      "uuid": "0f083ee8-f59b-83cf-813f-8fe69a609350",
+      "slug": "wavetable",
+      "name": "Wavetable",
+      "description": "A wavetable synth with unison, detune, bend and a 3D frame view.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "synth",
+        "wavetable",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "0f083ee8-f59b-83cf-813f-8fe69a609350-6a2190daad0f.js",
+      "size": 29015,
+      "created": 1792659770000,
+      "modified": 1792659770000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/apparat/wavetable",
+      "minApi": 1,
+      "target": "apparat",
+      "language": "js",
+      "details": {
+        "label": "Wavetable",
+        "params": 6,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "0f083ee8-f59b-83cf-813f-8fe69a609350-da11e3d34c9a.webp"
+    },
+    {
+      "uuid": "7c129052-8cb5-8a6e-9367-fd46e35a5c87",
+      "slug": "xy-filter",
+      "name": "XY Filter",
+      "description": "A resonant filter played from an XY pad that draws its response curve.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "filter",
+        "view"
+      ],
+      "license": "CC0-1.0",
+      "url": "7c129052-8cb5-8a6e-9367-fd46e35a5c87-a59d4c71a4f4.js",
+      "size": 15541,
+      "created": 1792659770000,
+      "modified": 1792851086000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/werkstatt/xy-filter",
+      "minApi": 1,
+      "target": "werkstatt",
+      "language": "js",
+      "details": {
+        "label": "XY Filter",
+        "params": 4,
+        "samples": 0,
+        "sidechains": 0,
+        "view": true
+      },
+      "screenshot": "7c129052-8cb5-8a6e-9367-fd46e35a5c87-cfe00841a642.webp"
+    },
+    {
+      "uuid": "9c86d789-daab-8ddc-8275-7b956727ab66",
+      "slug": "zynaddsubfx-sampler",
+      "name": "ZynAddSubFX Sampler",
+      "description": "Builds a ZynAddSubFX pad for the Sampler. A dialog asks for the sound, the key range and the wavetable settings. The PADsynth algorithm then renders an own wavetable for every zone and the script maps them as looping zones. Adds the instrument to the open project or creates a new one.",
+      "author": {
+        "name": "André Michelle",
+        "github": "andremichelle"
+      },
+      "tags": [
+        "sampler",
+        "wavetable",
+        "pad",
+        "sample"
+      ],
+      "license": "CC0-1.0",
+      "url": "9c86d789-daab-8ddc-8275-7b956727ab66-27e93b35a1df.js",
+      "size": 8186,
+      "created": 1794505407000,
+      "modified": 1794564864000,
+      "source": "https://github.com/andremichelle/opendaw-commons/tree/main/scripts/project/zynaddsubfx-sampler",
+      "minApi": 1,
+      "target": "project",
+      "language": "js",
+      "details": {}
+    }
+  ]
+}
