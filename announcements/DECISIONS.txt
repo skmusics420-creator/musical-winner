@@ -1,0 +1,241 @@
+openDAW announcement decisions and style
+========================================
+Notes to remember how the user wants announcements written. Keep this updated.
+
+Writing style (all channels)
+• No dashes (em or en dashes). Use commas or periods instead.
+• No semicolons. Split into two sentences, or use a comma.
+• No exclamation marks, not even in headlines.
+• Plain language. No marketing speak (for example, avoid "The point:").
+• No ad style, we are not selling anything. Describe what a feature does, like a manual would. No
+  catchy sublines ("Hear It First"), no promised benefits ("lowers the barrier", "nothing can break
+  the project", "turns choosing into listening"), no "Try it", no "explains everything step by step".
+• Opening paragraph states what the thing is and what it does, in plain words. No hype openers
+  like "a proper convolution reverb" or "your track sits right in it", also not on Discord.
+• No long text. Handle every subject brief and to the point.
+• No technical details unless the prompt asks for them. No numbers like "5 ms" in an example.
+• No stiff inserted clauses like "A limiter, for example, does X". Short sentences in the order
+  things happen, concrete first, no abstract openers.
+• Always include the education angle, unless the prompt says otherwise. Exception: Discord never
+  gets the education angle unless the prompt asks for it.
+
+Per channel
+• Discord: supports markdown. Big headline uses "# " and starts with "Update: ", in Title Case
+  (keep brand casing like openDAW and Nextcloud). Links use markdown masked links [label](url).
+  The tone is familiar, we talk to our community like friends. No business speech, no endless
+  feature lists, no spec sheets.
+  Structure, taken from the Project Templates post: headline, then ONE line that says what the
+  thing is, then "### " sublines in Title Case, each followed by one or two plain sentences, then a
+  blank line and "Enjoy :heart:". No other emoji. Lines are not wrapped.
+  No blank lines anywhere inside the post, not even before "Enjoy :heart:". Several items (plugins,
+  collections) go into a "- " list.
+• Never say a feature or collection is "free" or "shipped". openDAW is free, that is understood.
+• Do not repeat a fact in two paragraphs.
+• Complete sentences only, everywhere. No fragments like "A convolution reverb." or a bare link
+  under a subline.
+• LinkedIn: professional. Hashtags at the end.
+• Newsletter: focus on the schools angle. No greeting line (no "Hi ..."). No beta or pilot note.
+• Newsletter follow-ups (second mail on the same event) read as a reminder in the body, but the
+  subject line never says "Reminder".
+
+Links
+• openDAW: https://opendaw.studio
+• Nextcloud manual: https://opendaw.studio/manuals/nextcloud
+
+What goes into an update post
+• Only the major features of a deploy. Fixes and small improvements stay out (2026-11-03: the live
+  room update is the call and Follow Playback, not previews, recording details or a zoom memory).
+
+Feature framing (Live Room calls and Follow Playback)
+• Calls: joined from the chat overlay, microphone or video, up to six people, audio and video go
+  directly between participants and never through the server. Screen or tab sharing with its audio.
+  Direct Audio sends the microphone in stereo without processing, for instruments, with headphones.
+• Follow Playback: click a name in the room status bar, playback follows that person's play, stop
+  and jumps.
+• Education angle: the teacher plays, the class follows along. The call holds six people, so talk of
+  small groups, never of a whole class in the call.
+• Manual: https://opendaw.studio/manuals/live-rooms
+
+Feature framing (Nextcloud)
+• Audience: schools and music classes first.
+• Each student has their own Nextcloud account and own space, isolated from other students.
+• Projects and assets stay on the school's own Nextcloud. openDAW talks to it directly. Nothing
+  passes through openDAW servers.
+• Samples and soundfonts are deduplicated, stored once and reused.
+• openDAW is free and open.
+• This is not a beta. Do not call it a beta.
+
+Feature framing (Convolver)
+• A convolution reverb. It uses impulse responses, recordings of real rooms. Do not say "drop any
+  sample on it", that is inaccurate and sounds like marketing.
+• Do not present convolution in the browser as new. The Web Audio API has had a ConvolverNode for
+  years.
+• Education angle: students record an impulse response of their own room and use it as a reverb.
+• The free IR collection is CC BY, credit OpenAIR (University of York) and Adventure Kid.
+• Skip trivia like the Hamilton Mausoleum Guinness record. Nobody posting on LinkedIn needs it.
+• Mention that convolution is CPU intensive and suggest using it as a send effect on an audio bus.
+• Technical detail, when asked: non-uniform partitioned convolution (Gardner), first 128 samples
+  direct FIR for zero latency, FFT partitions 128/1024/8192, big-partition work spread across
+  render blocks, complex multiply-accumulate on WebAssembly SIMD128 (crates/dsp/src/convolution.rs).
+
+Feature framing (Neon)
+• A phase distortion synthesizer in the spirit of the Casio CZ series (1984). Say "in the spirit of",
+  do not claim to be a Casio product.
+• Education angle: phase distortion is teachable synthesis, one control morphs waveform and timbre,
+  no filter involved.
+• Real CZ-101 .syx patches load directly, thousands are freely available.
+• Calibrated against measurements and recordings of real CZ hardware. Faithful, not "emulation
+  perfect", avoid absolute claims.
+• Manual: https://opendaw.studio/manuals/devices/instruments/neon
+
+Feature framing (Cubed)
+• A monophonic acid bass synthesizer in the spirit of the silver box. Say "in the spirit of", do not
+  name the manufacturer and do not claim to be their product.
+• The sound comes from the sequencer, not the knobs. Accent placement and slides are the story.
+• The accent circuit recharges like the hardware, so an accent after a rest hits harder than one in
+  a dense run.
+• No education angle. Cubed is an acid machine and it is fun, that is the whole pitch. This includes
+  the newsletter, which drops the schools framing for this one.
+• History, get it right: the box started acid house and walked into techno. It did not "shape
+  electronic dance music", EDM was not even a phrase back then.
+• Voice: we are openDAW, not a teacher. Talk to people who want to make a noise tonight. Never
+  explain the panel or narrate what a control does.
+• Cubed is a clone. Never present its limits as our design decision ("we made it small on purpose").
+  The panel is short because the original was a practice bass for guitarists, sold badly, was
+  discontinued after a couple of years, and ended up cheap in second-hand shops where people used it
+  wrong. That is the story worth telling.
+• Manual: https://opendaw.studio/manuals/devices/instruments/cubed
+
+Feature framing (Modulators)
+• Assigned by right-clicking any control: device knob, mixer fader, send, MIDI CC.
+• Four kinds: LFO, Steps, Random, Macro. One source drives many parameters, each with its own depth.
+• Modulation is added on top of automation, it does not replace it.
+• Timed kinds keep running while the transport is stopped and re-align to the song position on
+  pause, resume, locate and loop jumps.
+• Random is seeded, so renders match what was heard. Say reproducible, not "deterministic".
+• A depth is a parameter too, so a modulator can drive another modulator's depth.
+• The pitch is what modulation DOES: organic movement that never quite repeats, or tight predictable
+  movement locked to the tempo. It injects life into any kind of music, not only electronic. Never
+  call it "a core idea that is hard to explain".
+• Education angle: students experiment with different kinds of movement to shape their sounds. No
+  UI mechanics (no "right-click"), no Macro fader, no instructions to teachers.
+• Manual: https://opendaw.studio/manuals/modulation
+
+Feature framing (Script Editor)
+• The script editor is NOT new. Announcements describe an update: scripts now reach everything in a
+  project, can edit the open project (changes land as one undo step), are saved with name and
+  description, travel with the cloud backup, and the examples were rewritten.
+• Education angle: code and music in one window, a generated melody is a coding exercise and a
+  composition at once, teachers script the same starting project for the whole class.
+• Do not name the box behind the acid example, say "acid line".
+• Manual: https://opendaw.studio/manuals/script-editor (brief on purpose, auto-completion does the rest).
+• Discord: no advertisement tone. No sublines like "Your Scripts Stay With You" or "Examples to
+  Start From", no "so nothing is lost". State what changed, plain sublines like "Full API",
+  "Saving Scripts", "Examples".
+
+Still open (see the questions at the bottom of nextcloud.txt)
+• Release status and whether to call for pilot schools.
+• Discord channel name for the post.
+• Newsletter subject line (currently a general blast, no greeting).
+
+Feature framing (Nano)
+• Nano is not new. The update adds root key, octave, tune, a sample region with reverse by swapping
+  start and end, a crossfade loop and an attack. Projects made with the old Nano sound exactly as before.
+• Credit SynthsBack-lab (https://github.com/SynthsBack-lab) for root key, octave, region, loop and
+  attack. Tune was added by us, do not credit it to them.
+• Manual: https://opendaw.studio/manuals/devices/instruments/nano
+
+Feature framing (Composite)
+• An instrument that holds other instruments as layers. Every note reaches all layers, each layer
+  has its own effects, volume, pan, mute and solo. Layers nest (a layer can hold a Composite).
+• Call it "Composite", not "Instrument Composite". Do not confuse it with the FX Composite.
+• Effects inside a layer touch that layer only, effects in front of the Composite apply to all layers.
+• Dropping a Composite onto an existing instrument wraps the whole chain as layer 1, the sound does
+  not change. Any track can be copied (Copy AudioUnit) and pasted into a Composite as a layer with
+  its effects, mix settings and notes.
+• No key or velocity split inside the device, that is separate MIDI effects (not announced yet).
+• Education angle: complex sounds are built from many sources, students add a layer and hear what
+  it contributes, mute and solo take a sound apart. No "class assembles one sound from each
+  student" angle, that makes no sense.
+• Manual: https://opendaw.studio/manuals/devices/instruments/composite
+
+Feature framing (Sink)
+• An audio effect that sends the signal at its position in the chain to a bus of your choice. It sits
+  in any effect chain: a track, a Playfield pad, a Composite layer, an FX Composite entry.
+• The story is grouping single Playfield pads on their own bus. Do not say "grouping a layer", a
+  Composite already picks its output bus in the channel strip.
+• Pass Through is a level, not a switch: all the way down the track goes quiet and sounds only through
+  the bus, up keeps the dry signal as well. Do not call it wet/dry.
+• Discord only so far, very brief, no education angle.
+• Manual: https://opendaw.studio/manuals/devices/audio/sink
+• Sink post: one sentence per subline. "The rest is too elaborative" was the correction, keep it that short.
+
+Feature framing (Tubular)
+• A six operator FM synthesizer compatible with the Yamaha DX7. Say "compatible with", do not claim
+  to be a Yamaha product. Dexed may be named and linked (https://github.com/asb2m10/dexed), the
+  engine is based on it (msfa core by Raph Levien, maintained by Pascal Gauthier).
+• The story: any DX7 .syx loads directly, single voices and 32 voice banks, decades of published
+  cartridges become playable. Voices sound as they did on the hardware.
+• Bundled: Tubular Classics (32 original voices, ours, CC0), the Dexed banks (SynprezFM), four
+  YM2612 sets by Nick Culbertson. Do not list licences in announcements.
+• Editor: one tab per operator plus algorithm, LFO, pitch envelope, output. The algorithm is drawn,
+  envelopes are dragged in the display.
+• Education angle: FM is the synthesis where the rules are the lesson. Change one ratio or one
+  envelope and hear a bell become a bass. Never say FM is "easy".
+• Do not mention the audition tool, the engine selector (Mark I / Modern) or parameter counts.
+• Manual: https://opendaw.studio/manuals/devices/instruments/tubular
+• Never say a device "runs in the browser like every other device". openDAW runs in the browser,
+  that is understood.
+
+Feature framing (WebCLAP)
+• openDAW hosts WebCLAP plugins (CLAP compiled to WebAssembly) as instruments and audio effects, each
+  with its own interface in a floating window. A huge step: devices are no longer only the ones we build.
+• No education angle, in no channel (including the newsletter).
+• Cloud plugins 2026-10-08: OB-Xf (Surge Synth Team), Pro54 (Cmajor), Basics (Signalsmith Audio),
+  Tapa, MNO, Slide (Charlie Culbert). Own .wclap.tar.gz files import from disk.
+• JUCE porting kit: https://github.com/andremichelle/juce-webclap-plugins (OB-Xf was the first port).
+• Format: https://github.com/free-audio/web-clap
+• Manual: https://opendaw.studio/manuals/devices/audio/wclap
+• Never use sublines like "Why This Matters". Sublines name the subject literally.
+• LinkedIn and newsletter carry the main argument: online DAWs that claim VST support always need a
+  native helper app downloaded and installed first, the plugins run outside the browser. WebCLAP runs in
+  the browser itself, no helper app, nothing to install. Do not name the other DAWs.
+• Never suggest that every desktop plugin runs in openDAW. Only plugins built as WebCLAP do, many can
+  be rebuilt that way (JUCE kit).
+• Lead with what WebCLAP gives, then contrast with VST. Never open a paragraph with what VST cannot do,
+  nobody asked that question.
+
+Feature framing (Community Scripts)
+• A public GitHub repository, opendaw-commons, holds scripts for Werkstatt, Apparat, Spielwerk and the
+  code editor. Anyone adds one with a pull request, after the merge it is in every Studio within minutes,
+  without a Studio update.
+• Anyone can try a pull request in the Studio before the merge by pasting its link (Load button).
+• LinkedIn: no school or education angle. Engaging call for contributions ("Call for scripts"), the story
+  is that community made devices reach the studio in no time.
+• Credit Chaosmeister for Deminix 3 when it is mentioned.
+• Never say "a few lines of JavaScript" or anything about how little code a device needs. Real scripts
+  run to hundreds of lines (Deminix 3 is over a thousand). Say the devices run your own JavaScript.
+• Manual: https://opendaw.studio/manuals/community-scripts
+• Repository: https://github.com/andremichelle/opendaw-commons
+
+Feature framing (Grooves)
+• Zeitgeist is not new. It used to play one shuffle, it now plays grooves from the project's groove list.
+• A groove moves notes in time without changing them. Six types: Shuffle, Power, S-Curve, Random, Offset,
+  Stack (chains other grooves). One groove drives many places, a change reaches all of them.
+• Note and automation regions and clips take a groove from their context menu, starting at the region's
+  loop start. Audio regions do not take one yet, do not claim it.
+• The Global Shuffle is always in the list, its amount sits next to the tempo.
+• Grooves bend automation too, never announce them as notes only. A groove maps time to time.
+• Tone: sober and a bit technical (types, amount, duration range, loop behaviour), no ad sentences
+  (2026-11-05 correction "stop writing ads").
+• Education angle: the same pattern played straight and through different grooves, the written notes
+  stay unchanged.
+• Manual: https://opendaw.studio/manuals/grooves
+
+Feature framing (Key and Chords)
+• Project key, key track and chord track describe the harmony of a song, they make no sound. MIDI devices
+  follow them (Scale Matrix, Arpeggio, Autotune, Cubed randomizer, scripts).
+• Chords are steps of the key, 1 to 7. Change the key and every chord moves along.
+• Headline: "Learn and Use Scales and Harmony in openDAW" (Discord with "Update: " in front). Say harmony, not harmonics
+  (harmonics are overtones).
+• Manual: https://opendaw.studio/manuals/key-and-chords

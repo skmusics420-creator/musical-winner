@@ -1,0 +1,61 @@
+@use "@/colors"
+
+component
+  height: 2.5em
+  padding: 0.25em 0.5em
+  column-gap: 1em
+  display: flex
+  place-items: center
+  background-color: var(--color-header-background)
+
+  h5
+    font-size: 0.75rem
+    display: flex
+    align-items: center
+    column-gap: 0.5em
+    position: relative
+
+    &:before
+      content: ""
+      position: absolute
+      top: -4px
+      left: -4px
+      width: calc(100% + 12px)
+      height: calc(100% + 8px)
+
+  hr
+    min-width: 1px
+    height: 50%
+    border: none
+    outline: none
+    background-color: rgba(white, 0.08)
+
+  a.manuals
+    display: flex
+    color: var(--color-green)
+    cursor: pointer
+
+    &:hover
+      color: var(--color-bright)
+
+  a.contest
+    font-size: 0.75rem
+    white-space: nowrap
+    padding: 0.25em 0.875em
+    border-radius: 999px
+    border: 1px solid var(--color-orange)
+    color: var(--color-orange)
+
+  a.support
+    display: flex
+    font-size: 0.625rem
+    white-space: nowrap
+    cursor: pointer
+
+    > img
+      height: 1.75rem
+      border-radius: 0.25em
+
+  .panel-selector
+    .no-project &
+      opacity: 0.5

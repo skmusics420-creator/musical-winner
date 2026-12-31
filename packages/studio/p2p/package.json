@@ -1,0 +1,36 @@
+{
+  "name": "@opendaw/studio-p2p",
+  "version": "0.0.50",
+  "license": "AGPL-3.0-or-later",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint \"**/*.ts\"",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@opendaw/lib-dsp": "^0.0.102",
+    "@opendaw/lib-runtime": "^0.0.90",
+    "@opendaw/lib-std": "^0.0.89",
+    "@opendaw/studio-adapters": "^0.4.3",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@opendaw/eslint-config": "^0.0.28",
+    "@opendaw/typescript-config": "^0.0.32"
+  },
+  "gitHead": "8350421e29d38c9f31e88def06e1f2e6d174acff"
+}

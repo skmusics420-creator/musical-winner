@@ -1,0 +1,20 @@
+{
+  "extends": "@opendaw/typescript-config/base.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "WebWorker"
+    ],
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "exclude": [
+    "dist",
+    "node_modules",
+    "scripts/**",
+    "**/*.test.ts",
+    "vitest.config.ts",
+    "src/library.d.ts",
+    "src/api.declaration.d.ts"
+  ]
+}

@@ -1,0 +1,79 @@
+@use "@/colors"
+
+@keyframes room-hand-flash
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0.2
+
+component
+  flex: 0 0 20px
+  display: flex
+  align-items: center
+  column-gap: 1rem
+  padding: 0 0.5rem
+  font-size: 0.625rem
+  color: var(--color-dark)
+  background-color: color-mix(in srgb, var(--color-green) 20%, black)
+  border-bottom: 0.5px solid color-mix(in srgb, var(--color-green) 30%, black)
+
+  > .room-label
+    display: flex
+    align-items: center
+    color: var(--color-green)
+    column-gap: 0.25em
+
+    > .room-name
+      cursor: pointer
+      white-space: nowrap
+
+  > .user
+    display: flex
+    align-items: center
+    gap: 0.35em
+    white-space: nowrap
+
+    > .marker
+      flex: 0 0 10px
+      height: 10px
+      display: flex
+      align-items: center
+      justify-content: center
+
+      > .dot
+        min-width: 6px
+        min-height: 6px
+        border-radius: 50%
+        flex-shrink: 0
+
+    > .follow
+      display: flex
+      color: var(--color-blue)
+
+      > svg
+        width: 9px
+        height: 9px
+
+      &.leading
+        color: var(--color-bright)
+
+    > .call
+      display: flex
+      color: var(--color-green)
+
+      > svg
+        width: 9px
+        height: 9px
+
+      &.muted
+        color: var(--color-red)
+
+      &.hand
+        color: var(--color-yellow)
+        animation: room-hand-flash 2s ease-in-out infinite
+
+    &.self
+      color: var(--color-bright)
+
+    &.recording
+      color: var(--color-red)

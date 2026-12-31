@@ -1,0 +1,28 @@
+// Inline chip inside the footer item: compact enough for the 20px footer bar,
+// so the warning never floats over panel content (it used to cover the Browser
+// panel's "Volume:" row while shown).
+component
+  display: inline-flex
+  align-items: center
+  column-gap: 0.5em
+  margin-left: 0.5em
+  padding: 0.1em 0.5em
+  font-size: inherit
+  white-space: nowrap
+  color: var(--color-bright)
+  border: 1px solid var(--color-orange)
+  border-radius: 0.5em
+  pointer-events: auto
+
+  > svg
+    color: var(--color-orange)
+
+  a
+    color: var(--color-orange)
+
+  .close
+    cursor: pointer
+    color: var(--color-shadow)
+
+    &:hover
+      color: var(--color-bright)

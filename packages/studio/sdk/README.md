@@ -1,0 +1,134 @@
+# openDAW SDK
+
+`npm install @opendaw/studio-sdk`
+
+* `@opendaw/lib-std`
+* `@opendaw/lib-dom`
+* `@opendaw/lib-jsx`
+* `@opendaw/lib-box`
+* `@opendaw/lib-dsp`
+* `@opendaw/lib-xml`
+* `@opendaw/lib-midi`
+* `@opendaw/lib-runtime`
+* `@opendaw/lib-fusion`
+* `@opendaw/lib-dawproject`
+* `@opendaw/studio-enums`
+* `@opendaw/studio-boxes`
+* `@opendaw/studio-adapters`
+* `@opendaw/studio-core`
+* `@opendaw/studio-core-wasm`
+
+## WASM engine
+
+`@opendaw/studio-core-wasm` ships the Rust audio engine as prebuilt artifacts: the realtime worklet module
+(`dist/wasm-processor.js`), the offline render worker (`dist/wasm-offline-worker.js`) and the binaries
+(`dist/wasm/engine.wasm`, `dist/wasm/plugins/*.wasm`). Serve the package's `dist/` from your host (the page
+must be cross-origin isolated — COOP/COEP — for the SharedArrayBuffer the engine memory needs) and install
+it before booting:
+
+```ts
+import {WasmEngine} from "@opendaw/studio-core-wasm"
+
+WasmEngine.install({
+    processorUrl: "/opendaw-wasm/wasm-processor.js",
+    offlineWorkerUrl: "/opendaw-wasm/wasm-offline-worker.js",
+    wasmUrl: "/opendaw-wasm"
+})
+if (WasmEngine.isEnabled() && !await WasmEngine.ensureReady(audioContext)) {
+    console.warn("WASM engine unavailable — TypeScript engine active")
+}
+```
+
+With a bundler that resolves package assets (e.g. vite), the two module URLs can come straight from the
+package: `import wasmProcessorUrl from "@opendaw/studio-core-wasm/wasm-processor.js?url"`. The engine is
+enabled by default; `WasmEngine.setEnabled(false)` persists an opt-out to the TypeScript engine. Offline
+renders (mixdown, stems, freeze) follow automatically via `OfflineEngineRenderer`.
+
+## Latency calibration
+
+A recorded audio take is shifted by the time the sound needs from the engine to the speakers and back into the
+input. Browsers report only the output part, often wrongly (Bluetooth), and never the input part. A measurement
+replaces both with the real round trip of the user's setup.
+
+The measurement plays three short noise bursts and listens for them on the track's input, so the input must hear
+the output while it runs: laptop speakers and the built-in microphone work as they are, headphones must be held to
+the microphone, an interface needs a cable from an output to the input. The transport must be stopped.
+
+```ts
+import {CaptureAudio, RoundTrip} from "@opendaw/studio-core"
+
+// the capture of an audio track, keyed by its audio unit
+const capture: CaptureAudio = project.captureDevices.audio(audioUnitBox.address.uuid).unwrap()
+
+// arms the input, plays the bursts and stores the result when it is steady
+const result: RoundTrip.Result = await capture.measureRoundTrip()
+switch (result.verdict) {
+    case "ok": // result.seconds is the round trip, every later take of these devices uses it
+        break
+    case "unsteady": // the bursts disagreed by result.spreadSeconds, nothing was stored
+        break
+    case "no-signal": // the input did not hear the output, nothing was stored
+        break
+}
+
+// the stored round trip of the output and input device in use
+capture.roundTrip.ifSome(({seconds, measuredAt}) => console.log(`${seconds * 1000} ms`))
+
+// measure without storing, then keep the result only if your app accepts it (refused when not "ok")
+const checked = await capture.measureRoundTrip({store: false})
+if (checked.verdict === "ok" && checked.seconds < 0.5) {capture.storeRoundTrip(checked)}
+
+// drop it, takes fall back to the latency the browser reports
+capture.forgetRoundTrip()
+
+// a round trip was stored or dropped, for any devices
+const subscription = capture.subscribeRoundTrip(() => updateLabel(capture.roundTrip))
+```
+
+1. A result belongs to this browser and to the pair of output and input device at the current sample rate. It is
+   kept in `localStorage`, not in the project. Measure again after a device or sample rate change.
+2. `measureRoundTrip()` rejects while the transport plays or records.
+3. A track's own input latency (`CaptureAudioBox.inputLatency`) takes priority over a measurement. Leave it on
+   inherit to use the measurement.
+4. MIDI recording is not affected.
+5. One measurement runs at a time. A second call on the same capture gets the running measurement, a call on
+   another capture rejects until it is done.
+6. A silent input, such as a disabled track, gives "no-signal" and stores nothing.
+
+The end-user explanation is the manual page
+[Latency Calibration](https://opendaw.studio/manuals/latency-calibration).
+
+## Dual-Licensing Model
+
+openDAW is available **under two alternative license terms**:
+
+| Option                    | When to choose it                                                                                                    | Obligations                                                                                                                                                                                                                                                       |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **A. AGPL v3 (or later)** | You are happy for the entire work that includes openDAW to be released under AGPL-compatible open-source terms.      | – Must distribute complete corresponding source code under AGPL.<br>– Must keep copyright & licence notices.<br>– Applies both to distribution **and** to public use via network/SaaS (§13).<br>– May run openDAW privately in any software, open or closed (§0). |
+| **B. Commercial Licence** | You wish to incorporate openDAW into **closed-source** or otherwise licence-incompatible software or SaaS offerings. | – Pay the agreed fee.<br>– No copyleft requirement for your own source code.<br>– Other terms as per the signed agreement.                                                                                                                                        |
+
+> **How to obtain the Commercial License**  
+> Email `andre.michelle@opendaw.org` with your company name, product description, and expected distribution volume.
+
+If you redistribute or run modified versions of openDAW for public use **without** a commercial license, the AGPL v3
+terms apply automatically.
+
+## Components excluded from the Commercial License
+
+The components below ship with openDAW but are **not** covered by Option B (Commercial License). Their upstream
+licenses are copyleft, or they depend on a third-party service whose terms cannot be sublicensed by openDAW. A
+commercial-license build must omit or replace each of them.
+
+| Component                       | Location                                                                                              | Upstream                                                                              | Why excluded                                                                                                              |
+|---------------------------------|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| **Compressor**                  | `lib/dsp/src/ctagdrc/`<br>`studio/core-processors/.../CompressorDeviceProcessor.ts`                   | CTAGDRC (Phillip Lamp, 2020) + LookAhead by Daniel Rudrich, 2019 — **GPL v3.0**       | Upstream GPL cannot be sublicensed under non-copyleft terms. Replace with a permissively-licensed compressor for option B. |
+| **Neural Amp / Tone3000**       | `app/studio/.../NeuralAmp/NamTone3000.*`<br>`Tone3000Dialog.tsx`<br>icons + manual references         | tone3000.com — third-party service and per-model licensing                            | Integration calls the Tone3000 API and loads models whose individual licenses are set by their authors on tone3000.com.    |
+| **AI Tempo Detection**          | `lib/inference/src/tasks/TempoDetectionTask.ts`<br>`assets.opendaw.studio/models/tempo-cnn/`          | TempoCNN (Schreiber & Müller, hendriks73/tempo-cnn) — **AGPL v3.0**                   | Upstream AGPL cannot be sublicensed. The `lib-inference` package itself is not part of the SDK either.                     |
+
+`lib-inference` (the rest of it — stem separation, audio-to-MIDI) and the assets it pulls from
+`assets.opendaw.studio` are runtime-only and **not** part of the SDK distribution; they are listed here only because
+they ship inside the open-source studio.
+
+## License
+
+[AGPL v3 (or later)](https://www.gnu.org/licenses/agpl-3.0.txt) © 2025 André Michelle

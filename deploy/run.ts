@@ -1,0 +1,310 @@
+import SftpClient from "ssh2-sftp-client"
+import * as fs from "fs"
+import {execSync} from "child_process"
+import Anthropic from "@anthropic-ai/sdk"
+import {chunkFiles, DistFile} from "./chunks"
+
+const config = {
+    host: process.env.SFTP_HOST,
+    port: Number(process.env.SFTP_PORT),
+    username: process.env.SFTP_USERNAME,
+    password: process.env.SFTP_PASSWORD
+} as const
+
+const sftp = new SftpClient()
+const distDir = "./packages/app/studio/dist"
+const manualDistDir = "./packages/app/manual/dist"
+const docsDistDir = "./packages/studio/docs"
+const docsOnly = process.env.DOCS_ONLY === "true"
+const buildInfoPath = "./packages/app/studio/public/build-info.json"
+const branchName = process.env.BRANCH_NAME || "main"
+const envFolder = process.env.DEPLOY_ENV || (branchName === "main" ? "main" : "dev")
+const isMainEnv = envFolder === "main"
+const domain = isMainEnv ? "opendaw.studio" : "dev.opendaw.studio"
+const readBuildInfo = () => JSON.parse(fs.readFileSync(buildInfoPath, "utf8"))
+const lastCommitFile = `/${envFolder}/last-deployed-commit.txt`
+const readCommitLog = (previousCommit: string): string | null => {
+    try {
+        return execSync(`git log ${previousCommit}..HEAD --no-merges --pretty=format:%s`, {encoding: "utf8"}).trim()
+    } catch (err) {
+        console.warn(`could not read commit log ${previousCommit}..HEAD:`, err)
+        return null
+    }
+}
+const generateSummary = async (commitLog: string): Promise<string | null> => {
+    if (!process.env.ANTHROPIC_API_KEY) {
+        console.log("no ANTHROPIC_API_KEY, skipping deploy summary")
+        return null
+    }
+    try {
+        const anthropic = new Anthropic()
+        const response = await anthropic.messages.create({
+            model: "claude-opus-4-8",
+            max_tokens: 1000,
+            thinking: {type: "adaptive"},
+            system: [
+                "You write short deploy announcements for the openDAW community Discord.",
+                "openDAW is a free browser-based digital audio workstation.",
+                "You receive the raw git commit subjects since the last deploy.",
+                "Summarize only what users of the app would notice: new features, fixed bugs, audible or visible changes.",
+                "Merge related commits into one line. Skip internal refactors, build tooling, docs, and version bumps unless they matter to users.",
+                "Write warm, plain language. No marketing tone, no hype words, no emoji, no headings.",
+                "Format: at most 6 lines, each starting with '- ', lowercase except proper nouns.",
+                "If nothing is user-visible, reply with exactly: NOTHING_USER_VISIBLE"
+            ].join(" "),
+            messages: [{role: "user", content: `Commits since the last deploy:\n${commitLog}`}]
+        })
+        const text = response.content
+            .filter(block => block.type === "text")
+            .map(block => block.text)
+            .join("")
+            .trim()
+        if (text.length === 0 || text.includes("NOTHING_USER_VISIBLE")) return null
+        return text.length > 1500 ? `${text.slice(0, 1500)}…` : text
+    } catch (err) {
+        console.warn("deploy summary generation failed:", err)
+        return null
+    }
+}
+const createRootHtaccess = (mainReleaseDir: string, devReleaseDir: string) => `# openDAW
+#
+RewriteEngine On
+RewriteBase /
+
+# Dynamic CORS: Allow opendaw.studio, dev.opendaw.studio, and localhost:8080-8089
+RewriteCond %{HTTP:Origin} ^(https://opendaw\\.studio|https://dev\\.opendaw\\.studio|https://localhost:808[0-9])$ [NC]
+RewriteRule .* - [E=ORIGIN_ALLOWED:%{HTTP:Origin}]
+
+# --------------------------------------------------
+# WebCLAP plugin origin: only the host frame and its service worker scope inside a release, nothing else
+RewriteCond %{HTTP_HOST} ^(www\\.)?opendaw-plugins\\.studio$ [NC]
+RewriteRule ^$ https://opendaw.studio/ [R=302,L]
+
+RewriteCond %{HTTP_HOST} ^(www\\.)?opendaw-plugins\\.studio$ [NC]
+RewriteCond %{REQUEST_URI} !^/\\.well-known/acme-challenge/ [NC]
+RewriteCond %{REQUEST_URI} !^/(main|dev)/releases/[^/]+/(wclap-frame\\.html|wclap-sw\\.js|wclap/) [NC]
+RewriteRule ^ - [F,L]
+
+# Allow extract.php to execute (don't redirect it)
+RewriteRule ^extract\\.php$ - [L]
+
+# Pass through requests that already target a release folder
+# This allows existing sessions to continue fetching from their version
+RewriteCond %{REQUEST_URI} ^/(main|dev)/releases/ [NC]
+RewriteRule ^ - [L]
+
+# Documentation: the manuals app and the generated scripting docs live in one fixed folder each per
+# environment, deployed with the studio or alone (DOCS_ONLY=true)
+RewriteCond %{REQUEST_URI} ^/(main|dev)/(manuals|docs)(/|$) [NC]
+RewriteRule ^ - [L]
+
+RewriteRule ^manuals$ /manuals/ [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^dev\\.opendaw\\.studio$ [NC]
+RewriteRule ^(manuals|docs)/(.*)$ /dev/$1/$2 [L]
+
+RewriteCond %{HTTP_HOST} ^opendaw\\.studio$ [NC]
+RewriteRule ^(manuals|docs)/(.*)$ /main/$1/$2 [L]
+
+# Route entry points based on hostname (only non-release paths reach here)
+RewriteCond %{HTTP_HOST} ^dev\\.opendaw\\.studio$ [NC]
+RewriteRule ^(.*)$ ${devReleaseDir}/$1 [L]
+
+RewriteCond %{HTTP_HOST} ^opendaw\\.studio$ [NC]
+RewriteRule ^(.*)$ ${mainReleaseDir}/$1 [L]
+# --------------------------------------------------
+
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "%{ORIGIN_ALLOWED}e" env=ORIGIN_ALLOWED
+  Header set Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE"
+  Header set Access-Control-Allow-Headers "Authorization, Content-Type, X-Requested-With"
+  Header set Access-Control-Allow-Credentials "true"
+  Header set Cross-Origin-Opener-Policy "same-origin"
+  Header set Cross-Origin-Embedder-Policy "require-corp"
+  Header set Cross-Origin-Resource-Policy "cross-origin"
+  Header always set Vary "Origin"
+</IfModule>
+`
+
+// The server's unpack gets killed under load (tar exit 9), so a dist goes up in chunks, each unpacked before the next
+// under the one name extract.php accepts; a chunk that fails is sent again.
+const ChunkBytes = 16 * 1024 * 1024
+// the server kills an unpack that runs long, many small files take longer than few large ones
+const ChunkFiles = 150
+const ChunkAttempts = 3
+const RetryDelay = 30_000
+
+const listFiles = (dir: string, prefix: string = ""): Array<DistFile> =>
+    fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => entry.isDirectory()
+        ? listFiles(`${dir}/${entry.name}`, `${prefix}${entry.name}/`)
+        : [{path: `${prefix}${entry.name}`, size: fs.statSync(`${dir}/${entry.name}`).size}])
+
+const extractOnServer = async (remoteTarball: string): Promise<{ ok: boolean, text: string }> => {
+    const response = await fetch(`https://${domain}/extract.php?file=${encodeURIComponent(remoteTarball)}`)
+    const text = (await response.text()).trim()
+    console.log(text)
+    return {ok: response.ok && text.startsWith("✅"), text: `${response.status} ${text}`}
+}
+
+const uploadDist = async (localDir: string, remoteDir: string): Promise<void> => {
+    console.log("creating", remoteDir)
+    await sftp.mkdir(remoteDir, true).catch(() => {})
+    const chunks = chunkFiles(listFiles(localDir), ChunkBytes, ChunkFiles)
+    console.log(`uploading ${localDir} to ${remoteDir} in ${chunks.length} chunks...`)
+    const tarballPath = "./dist.tar.gz"
+    const listPath = "./dist.files"
+    const remoteTarball = `${remoteDir}/dist.tar.gz`
+    const startTime = Date.now()
+    for (const [index, chunk] of chunks.entries()) {
+        fs.writeFileSync(listPath, chunk.join("\n"))
+        execSync(`tar -czf ${tarballPath} -C ${localDir} -T ${listPath}`)
+        for (let attempt = 1; ; attempt++) {
+            const {ok, text} = await sftp.put(tarballPath, remoteTarball)
+                .then(() => extractOnServer(remoteTarball))
+                .catch((error: unknown) => ({ok: false, text: String(error)}))
+            if (ok) {break}
+            if (attempt === ChunkAttempts) {throw new Error(`Extraction of chunk ${index + 1}/${chunks.length} failed: ${text}`)}
+            console.warn(`chunk ${index + 1}/${chunks.length} failed (${text}), attempt ${attempt + 1} of ${ChunkAttempts}`)
+            await new Promise(resolve => setTimeout(resolve, RetryDelay))
+        }
+    }
+    fs.unlinkSync(tarballPath)
+    fs.unlinkSync(listPath)
+    console.log(`Upload took ${((Date.now() - startTime) / 1000).toFixed(1)}s`)
+}
+
+// The manual is unpacked over its previous version, so anything that no longer exists locally must go.
+const pruneRemote = async (localDir: string, remoteDir: string): Promise<void> => {
+    const local = new Set(fs.readdirSync(localDir))
+    for (const entry of await sftp.list(remoteDir)) {
+        const remotePath = `${remoteDir}/${entry.name}`
+        if (!local.has(entry.name)) {
+            console.log(`pruning ${remotePath}`)
+            if (entry.type === "d") {
+                await sftp.rmdir(remotePath, true)
+            } else {
+                await sftp.delete(remotePath)
+            }
+        } else if (entry.type === "d") {
+            await pruneRemote(`${localDir}/${entry.name}`, remotePath)
+        }
+    }
+}
+
+const deployFixed = async (localDir: string, name: string): Promise<string> => {
+    const remoteDir = `/${envFolder}/${name}`
+    await uploadDist(localDir, remoteDir)
+    await pruneRemote(localDir, remoteDir)
+    return remoteDir
+}
+
+const deployDocs = async (): Promise<ReadonlyArray<string>> => [
+    await deployFixed(manualDistDir, "manuals"),
+    await deployFixed(docsDistDir, "docs")
+]
+
+// Rewrites the root .htaccess, keeping the other environment's release folder. Pass null to keep both.
+const updateRootHtaccess = async (newReleaseDir: string | null): Promise<void> => {
+    console.log("updating root .htaccess...")
+    let mainReleaseDir: string | null = null
+    let devReleaseDir: string | null = null
+
+    try {
+        const existingHtaccess = await sftp.get("/.htaccess")
+        const content = existingHtaccess.toString()
+
+        // Try new format first
+        const mainMatch = content.match(/RewriteCond %\{HTTP_HOST\} \^opendaw.*\nRewriteRule \^\(\.\*\)\$ (\/main\/releases\/[^\s/]+)/)
+        const devMatch = content.match(/RewriteCond %\{HTTP_HOST\} \^dev.*\nRewriteRule \^\(\.\*\)\$ (\/dev\/releases\/[^\s/]+)/)
+
+        if (mainMatch) {
+            mainReleaseDir = mainMatch[1]
+        } else {
+            // Try old format (migrate from /releases/ to /main/releases/)
+            const oldMatch = content.match(/RewriteRule \^\(\.\*\)\$ (\/releases\/[^\s/]+)/)
+            if (oldMatch) {
+                mainReleaseDir = oldMatch[1].replace('/releases/', '/main/releases/')
+                console.log(`migrating old main release: ${oldMatch[1]} -> ${mainReleaseDir}`)
+            }
+        }
+
+        if (devMatch) {
+            devReleaseDir = devMatch[1]
+        }
+    } catch (err) {
+        console.log("no existing .htaccess found, creating new one")
+    }
+
+    // Update the appropriate release directory
+    if (newReleaseDir !== null) {
+        if (isMainEnv) {
+            mainReleaseDir = newReleaseDir
+        } else {
+            devReleaseDir = newReleaseDir
+        }
+    }
+
+    // Use placeholder for environments that haven't been deployed yet
+    if (!mainReleaseDir) mainReleaseDir = "/main/releases/not-yet-deployed"
+    if (!devReleaseDir) devReleaseDir = "/dev/releases/not-yet-deployed"
+
+    // Create and upload root .htaccess
+    const rootHtaccess = createRootHtaccess(mainReleaseDir, devReleaseDir)
+    const tmpFile = "./.htaccess"
+    fs.writeFileSync(tmpFile, rootHtaccess)
+    await sftp.put(tmpFile, "/.htaccess")
+    fs.unlinkSync(tmpFile)
+}
+
+;(async () => {
+    await sftp.connect(config)
+
+    if (docsOnly) {
+        console.log(`deploying docs for branch "${branchName}" to ${domain}`)
+        const dirs = await deployDocs()
+        await updateRootHtaccess(null)
+        await sftp.end()
+        console.log(`✅ Docs uploaded and activated: ${dirs.join(", ")}`)
+        return
+    }
+
+    const {uuid} = readBuildInfo()
+    const releaseDir = `/${envFolder}/releases/${uuid}`
+    const currentCommit = execSync("git rev-parse HEAD", {encoding: "utf8"}).trim()
+    let previousCommit: string | null = null
+    try {
+        previousCommit = (await sftp.get(lastCommitFile)).toString().trim() || null
+        console.log(`last deployed commit: ${previousCommit}`)
+    } catch (err) {
+        console.log("no last-deployed-commit file found, skipping deploy summary")
+    }
+
+    console.log(`deploying branch "${branchName}" to ${domain}`)
+    await uploadDist(distDir, releaseDir)
+    await deployDocs()
+    await updateRootHtaccess(releaseDir)
+
+    await sftp.put(Buffer.from(`${currentCommit}\n`), lastCommitFile)
+    await sftp.end()
+    console.log(`✅ Release uploaded and activated: ${releaseDir}`)
+
+    const webhookUrl = process.env.DISCORD_WEBHOOK
+    if (webhookUrl && isMainEnv) {
+        const commitLog = previousCommit && previousCommit !== currentCommit ? readCommitLog(previousCommit) : null
+        const summary = commitLog ? await generateSummary(commitLog) : null
+        const now = Math.floor(Date.now() / 1000)
+        const content =
+            `🚀 **openDAW** deployed <https://${domain}> using release \`${uuid}\` <t:${now}:R>.`
+            + (summary ? `\n\nwhat's new:\n${summary}` : "")
+        try {
+            const response = await fetch(webhookUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({content})
+            })
+            console.log("Discord:", response.status)
+        } catch (err) {
+            console.warn("Discord post failed:", err)
+        }
+    }
+})()

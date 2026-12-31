@@ -1,0 +1,49 @@
+{
+  "name": "@opendaw/studio-scripting",
+  "version": "0.0.101",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api.declaration": "./src/api.declaration.d.ts",
+    "./library": "./src/library.d.ts",
+    "./ScriptWorker.js": "./dist/ScriptWorker.js"
+  },
+  "files": [
+    "dist/**/*",
+    "src/api.declaration.d.ts",
+    "src/library.d.ts",
+    "./dist/ScriptWorker.js"
+  ],
+  "scripts": {
+    "build": "npm run generate-api && tsc && npm run docs",
+    "generate-api": "npx tsx scripts/generate-api.ts",
+    "lint": "eslint \"**/*.ts\"",
+    "test": "vitest run",
+    "docs": "typedoc && node scripts/docs-postprocess.mjs ../docs/scripting /docs/scripting/"
+  },
+  "dependencies": {
+    "@opendaw/lib-box": "^0.0.105",
+    "@opendaw/lib-dsp": "^0.0.102",
+    "@opendaw/lib-runtime": "^0.0.90",
+    "@opendaw/lib-std": "^0.0.89",
+    "@opendaw/studio-adapters": "^0.4.3",
+    "@opendaw/studio-boxes": "^0.0.124",
+    "@opendaw/studio-enums": "^0.1.14"
+  },
+  "devDependencies": {
+    "@clean-jsdoc-theme/typedoc": "^5.1.1",
+    "@opendaw/eslint-config": "^0.0.28",
+    "@opendaw/typescript-config": "^0.0.32",
+    "typedoc": "^0.28.20"
+  },
+  "gitHead": "8350421e29d38c9f31e88def06e1f2e6d174acff"
+}

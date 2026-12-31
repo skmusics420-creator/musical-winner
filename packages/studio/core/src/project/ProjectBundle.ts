@@ -1,0 +1,208 @@
+import {asDefined, Exec, isDefined, Option, panic, Progress, RuntimeNotifier, UUID} from "@opendaw/lib-std"
+import {AudioFileBox, SoundfontFileBox} from "@opendaw/studio-boxes"
+import {SampleLoader, SoundfontLoader} from "@opendaw/studio-adapters"
+import {Promises} from "@opendaw/lib-runtime"
+import {Project} from "./Project"
+import {ProjectEnv} from "./ProjectEnv"
+import {ProjectPaths} from "./ProjectPaths"
+import {ProjectProfile} from "./ProjectProfile"
+import {ProjectMeta} from "./ProjectMeta"
+import {Workers} from "../Workers"
+import {SampleStorage} from "../samples"
+import type JSZip from "jszip"
+import {DefaultSoundfontLoader, SoundfontStorage} from "../soundfont"
+import {SamplePeaks} from "@opendaw/lib-fusion"
+import {WavFile} from "@opendaw/lib-dsp"
+import {ExternalLib} from "../ExternalLib"
+import {WclapBoxes, WclapStorage} from "../wclap"
+
+export namespace ProjectBundle {
+    export const encode = async ({uuid, project, meta, cover}: ProjectProfile,
+                                 progress: Progress.Handler): Promise<ArrayBuffer> => {
+        const {status, value: JSZip, error} = await ExternalLib.JSZip()
+        if (status === "rejected") {
+            console.warn(error)
+            RuntimeNotifier.notify({message: "Could not load JSZip.", icon: "Warning"})
+            return Promise.reject(error)
+        }
+        const zip = new JSZip()
+        zip.file("version", "1")
+        zip.file("uuid", uuid, {binary: true})
+        zip.file(ProjectPaths.ProjectFile, project.toArrayBuffer() as ArrayBuffer, {binary: true})
+        zip.file(ProjectPaths.ProjectMetaFile, JSON.stringify(meta, null, 2))
+        cover.ifSome(buffer => zip.file(ProjectPaths.ProjectCoverFile, buffer, {binary: true}))
+        const samples = asDefined(zip.folder("samples"), "Could not create folder samples")
+        const soundfonts = asDefined(zip.folder("soundfonts"), "Could not create folder soundfonts")
+        const audioFileBoxes = project.boxGraph.boxes().filter(box => box instanceof AudioFileBox)
+        const soundfontFileBoxes = project.boxGraph.boxes().filter(box => box instanceof SoundfontFileBox)
+        const wclaps = asDefined(zip.folder(WclapStorage.Folder), "Could not create folder wclap")
+        // locally imported WebCLAP bundles (`opfs:` urls) travel with the project, public urls are re-fetched
+        const wclapIds = Array.from(new Set(project.boxGraph.boxes()
+            .filter(WclapBoxes.is)
+            .map(box => box.url.getValue())
+            .filter(WclapStorage.isLocal)
+            .map(WclapStorage.idOf)))
+        const missingWclaps: Array<string> = []
+        const blob = await Promise.all([
+            ...wclapIds.map(async id => {
+                const archive = await Promises.tryCatch(WclapStorage.load(WclapStorage.urlOf(id)))
+                if (archive.status === "rejected") {
+                    missingWclaps.push(id)
+                    return
+                }
+                const folder = asDefined(wclaps.folder(id), "Could not create folder for wclap bundle")
+                folder.file(WclapStorage.FileName, archive.value, {binary: true})
+            }),
+            ...audioFileBoxes
+                .map(async ({address: {uuid}}, index) => {
+                    const loader: SampleLoader = project.sampleManager.getOrCreate(uuid)
+                    const folder = asDefined(samples.folder(UUID.toString(uuid)),
+                        "Could not create folder for sample")
+                    return pipeSampleLoaderInto(loader, folder)
+                        .then(() => progress(index / audioFileBoxes.length * 0.75))
+                }),
+            ...soundfontFileBoxes
+                .map(async ({address: {uuid}}, index) => {
+                    const loader: SoundfontLoader = project.soundfontManager.getOrCreate(uuid)
+                    const folder = asDefined(soundfonts.folder(UUID.toString(uuid)),
+                        "Could not create folder for soundfont")
+                    return pipeSoundfontLoaderInto(loader, folder)
+                        .then(() => progress(index / soundfontFileBoxes.length * 0.75))
+                })
+        ]).then(() => zip.generateAsync({
+            type: "blob",
+            compression: "DEFLATE",
+            compressionOptions: {level: 6}
+        }))
+        progress(1.0)
+        if (missingWclaps.length > 0) {
+            RuntimeNotifier.notify({
+                message: `${missingWclaps.length} WebCLAP bundle(s) are not on this device and were left out of the export.`,
+                icon: "Warning"
+            })
+        }
+        return blob.arrayBuffer()
+    }
+
+    export const decode = async (env: ProjectEnv,
+                                 arrayBuffer: ArrayBuffer,
+                                 openProfileUUID?: UUID.Bytes): Promise<ProjectProfile> => {
+        const {status, value: JSZip, error} = await ExternalLib.JSZip()
+        if (status === "rejected") {
+            console.warn(error)
+            RuntimeNotifier.notify({message: "Could not load JSZip.", icon: "Warning"})
+            return Promise.reject(error)
+        }
+        const zip = await JSZip.loadAsync(arrayBuffer)
+        if (await asDefined(zip.file("version")).async("text") !== "1") {
+            return panic("Unknown bundle version")
+        }
+        const bundleUUID = UUID.validateBytes(await asDefined(zip.file("uuid")).async("uint8array"))
+        console.debug(UUID.toString(bundleUUID), openProfileUUID ? UUID.toString(openProfileUUID) : "none")
+        if (isDefined(openProfileUUID) && UUID.equals(openProfileUUID, bundleUUID)) {
+            return panic("Project is already open")
+        }
+        console.debug("loading samples...")
+        const promises: Array<Promise<void>> = []
+        const samples = zip.folder("samples")
+        if (isDefined(samples)) {
+            samples.forEach((path, file) => {
+                if (file.dir) {return}
+                promises.push(file.async("arraybuffer")
+                    .then(arrayBuffer => Workers.Opfs
+                        .write(`${SampleStorage.Folder}/${path}`, new Uint8Array(arrayBuffer))))
+            })
+        }
+        const soundfonts = zip.folder("soundfonts")
+        if (isDefined(soundfonts)) {
+            soundfonts.forEach((path, file) => {
+                if (file.dir) {return}
+                promises.push(file.async("arraybuffer")
+                    .then(arrayBuffer => Workers.Opfs
+                        .write(`${SoundfontStorage.Folder}/${path}`, new Uint8Array(arrayBuffer))))
+            })
+        }
+        const wclaps = zip.folder(WclapStorage.Folder)
+        if (isDefined(wclaps)) {
+            wclaps.forEach((path, file) => {
+                const [id, name] = path.split("/")
+                if (file.dir || name !== WclapStorage.FileName) {return}
+                promises.push(file.async("arraybuffer").then(async archive => {
+                    if (await WclapStorage.urlFor(archive) === WclapStorage.urlOf(id)) {await WclapStorage.save(id, archive)}
+                }))
+            })
+        }
+        await Promise.all(promises)
+        const projectData = await asDefined(zip.file(ProjectPaths.ProjectFile)).async("arraybuffer")
+        const project = await Project.loadAnyVersion(env, projectData)
+        const meta = ProjectMeta.fromJSON(JSON.parse(await asDefined(zip.file(ProjectPaths.ProjectMetaFile)).async("text")))
+        const coverFile = zip.file(ProjectPaths.ProjectCoverFile)
+        const cover: Option<ArrayBuffer> = Option.wrap(await coverFile?.async("arraybuffer"))
+        return new ProjectProfile(bundleUUID, project, meta, cover)
+    }
+
+    const pipeSampleLoaderInto = async (loader: SampleLoader, zip: JSZip): Promise<void> => {
+        const exec: Exec = async () => {
+            const path = `${SampleStorage.Folder}/${UUID.toString(loader.uuid)}`
+            const meta = await Promises.tryCatch(Workers.Opfs.read(`${path}/meta.json`))
+            if (meta.status === "resolved") {
+                zip.file("audio.wav", await Workers.Opfs.read(`${path}/audio.wav`), {binary: true})
+                zip.file("peaks.bin", await Workers.Opfs.read(`${path}/peaks.bin`), {binary: true})
+                zip.file("meta.json", meta.value)
+                return
+            }
+            const audio = loader.data.unwrap(`Sample ${UUID.toString(loader.uuid)} is neither stored nor loaded`)
+            const peaks = await Workers.Peak.generateAsync(Progress.Empty, SamplePeaks.findBestFit(audio.numberOfFrames),
+                audio.frames, audio.numberOfFrames, audio.numberOfChannels) as ArrayBuffer
+            zip.file("audio.wav", WavFile.encodeFloats(audio), {binary: true})
+            zip.file("peaks.bin", peaks, {binary: true})
+            zip.file("meta.json", JSON.stringify(loader.meta.unwrap("Sample has no meta")))
+        }
+        if (loader.state.type === "loaded") {
+            return exec()
+        } else {
+            return new Promise<void>((resolve, reject) => {
+                const subscription = loader.subscribe(state => {
+                    if (state.type === "loaded") {
+                        resolve()
+                        subscription.terminate()
+                    } else if (state.type === "error") {
+                        reject(new Error(state.reason))
+                        subscription.terminate()
+                    }
+                })
+            }).then(() => exec())
+        }
+    }
+
+    const pipeSoundfontLoaderInto = async (loader: SoundfontLoader, zip: JSZip): Promise<void> => {
+        const exec: Exec = async () => {
+            const path = `${SoundfontStorage.Folder}/${UUID.toString(loader.uuid)}`
+            const meta = await Promises.tryCatch(Workers.Opfs.read(`${path}/meta.json`))
+            if (meta.status === "resolved") {
+                zip.file("soundfont.sf2", await Workers.Opfs.read(`${path}/soundfont.sf2`), {binary: true})
+                zip.file("meta.json", meta.value)
+                return
+            }
+            if (!(loader instanceof DefaultSoundfontLoader)) {throw meta.error}
+            zip.file("soundfont.sf2", loader.file.unwrap(`Soundfont ${UUID.toString(loader.uuid)} is neither stored nor loaded`),
+                {binary: true})
+            zip.file("meta.json", JSON.stringify(loader.meta.unwrap("Soundfont has no meta")))
+        }
+        if (loader.state.type === "loaded") {
+            return exec()
+        } else {
+            return new Promise<void>((resolve, reject) => {
+                const subscription = loader.subscribe(state => {
+                    if (state.type === "loaded") {
+                        resolve()
+                        subscription.terminate()
+                    } else if (state.type === "error") {
+                        reject(new Error(state.reason))
+                        subscription.terminate()
+                    }
+                })
+            }).then(() => exec())
+        }
+    }
+}

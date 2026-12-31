@@ -1,0 +1,162 @@
+component
+  position: fixed
+  top: 52px
+  right: 10px
+  width: 380px
+  max-width: calc(100vw - 20px)
+  max-height: min(640px, calc(100vh - 64px))
+  display: flex
+  flex-direction: column
+  background-color: #191d21
+  color: #e8eaed
+  border: 1px solid rgba(255, 255, 255, 0.22)
+  border-radius: 10px
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55)
+  z-index: 9000
+  font-size: 13px
+  overflow: hidden
+
+  > header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 10px 12px
+    background-color: rgba(255, 255, 255, 0.06)
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12)
+
+    > h3
+      margin: 0
+      font-size: 14px
+      letter-spacing: 0.02em
+
+    > button.cl-close
+      background: none
+      border: none
+      color: inherit
+      font-size: 14px
+      cursor: pointer
+      padding: 4px 8px
+      border-radius: 6px
+
+      &:hover
+        background-color: rgba(255, 255, 255, 0.12)
+
+  > div.cl-body
+    padding: 12px
+    overflow-y: auto
+    display: flex
+    flex-direction: column
+    row-gap: 10px
+
+    &.busy
+      opacity: 0.65
+      pointer-events: none
+
+    p.cl-intro
+      margin: 0
+      line-height: 1.5
+      opacity: 0.9
+
+    p.cl-note
+      margin: 0
+      font-size: 11.5px
+      line-height: 1.45
+      opacity: 0.7
+
+    p.cl-empty
+      margin: 0
+      line-height: 1.5
+      opacity: 0.8
+
+    input.cl-input
+      padding: 10px
+      font-size: 13.5px
+      color: #e8eaed
+      background-color: rgba(255, 255, 255, 0.07)
+      border: 1px solid rgba(255, 255, 255, 0.25)
+      border-radius: 8px
+      outline: none
+
+      &:focus
+        border-color: rgba(120, 180, 255, 0.8)
+
+    div.cl-row
+      display: flex
+      column-gap: 8px
+      flex-wrap: wrap
+      row-gap: 8px
+
+    button.cl-btn
+      padding: 10px 14px
+      min-height: 42px
+      font-size: 13px
+      color: #e8eaed
+      background-color: rgba(110, 193, 228, 0.14)
+      border: 1px solid rgba(110, 193, 228, 0.45)
+      border-radius: 8px
+      cursor: pointer
+
+      &:hover
+        background-color: rgba(110, 193, 228, 0.26)
+
+      &.primary
+        color: #0e1512
+        background-color: #7dd87d
+        border-color: #7dd87d
+        font-weight: 600
+
+        &:hover
+          background-color: #93e693
+
+      &.danger
+        background-color: rgba(228, 87, 46, 0.12)
+        border-color: rgba(228, 87, 46, 0.5)
+        min-height: 36px
+        padding: 6px 10px
+
+        &:hover
+          background-color: rgba(228, 87, 46, 0.25)
+
+    div.cl-list
+      display: flex
+      flex-direction: column
+      row-gap: 8px
+
+      > div.cl-project
+        display: flex
+        align-items: center
+        column-gap: 8px
+        padding: 8px 10px
+        border: 1px solid rgba(255, 255, 255, 0.14)
+        border-radius: 8px
+        background-color: rgba(255, 255, 255, 0.04)
+
+        > div.cl-project-info
+          flex: 1
+          min-width: 0
+
+          > div.cl-project-name
+            font-weight: 600
+            white-space: nowrap
+            overflow: hidden
+            text-overflow: ellipsis
+
+          > div.cl-project-meta
+            font-size: 11.5px
+            opacity: 0.7
+            margin-top: 2px
+
+        > button.cl-btn
+          min-height: 36px
+          padding: 6px 12px
+
+  > div.cl-status
+    padding: 10px 12px
+    font-size: 13px
+    line-height: 1.45
+    color: #b7ecb7
+    border-top: 1px solid rgba(255, 255, 255, 0.08)
+    white-space: pre-line
+
+    &.error
+      color: #ffb59d

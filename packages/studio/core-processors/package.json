@@ -1,0 +1,30 @@
+{
+  "name": "@opendaw/studio-core-processors",
+  "version": "0.0.154",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint \"**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/register.ts --bundle --format=esm --platform=browser --minify --sourcemap --outfile=../core/dist/processors.js",
+    "test": "echo \"No tests to run\""
+  },
+  "dependencies": {
+    "@opendaw/lib-box": "^0.0.105",
+    "@opendaw/lib-dsp": "^0.0.102",
+    "@opendaw/lib-runtime": "^0.0.90",
+    "@opendaw/lib-std": "^0.0.89",
+    "@opendaw/studio-adapters": "^0.4.3",
+    "@opendaw/studio-boxes": "^0.0.124",
+    "@opendaw/studio-enums": "^0.1.14",
+    "@types/audioworklet": "^0.0.77"
+  },
+  "devDependencies": {
+    "@opendaw/eslint-config": "^0.0.28",
+    "@opendaw/typescript-config": "^0.0.32",
+    "vitest": "^1.6.0"
+  }
+}

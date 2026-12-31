@@ -1,0 +1,58 @@
+{
+  "name": "@opendaw/studio-core-wasm",
+  "version": "0.1.5",
+  "license": "AGPL-3.0-or-later",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./wasm-processor.js": "./dist/wasm-processor.js",
+    "./wasm-offline-worker.js": "./dist/wasm-offline-worker.js",
+    "./wasm/*": "./dist/wasm/*"
+  },
+  "files": [
+    "dist/**"
+  ],
+  "scripts": {
+    "build": "npm run build:wasm && npm run build:bundles && npm run build:api",
+    "build:wasm": "sh ./build-wasm.sh",
+    "build:bundles": "esbuild src/processor.ts --bundle --format=esm --platform=browser --minify --sourcemap --outfile=dist/wasm-processor.js && esbuild src/offline-worker.ts --bundle --format=esm --platform=browser --minify --sourcemap --outfile=dist/wasm-offline-worker.js",
+    "build:api": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"**/*.ts\"",
+    "test:rust": ". ./cargo-env.sh && cargo test --manifest-path ../../../crates/Cargo.toml --workspace",
+    "test:vitest": "vitest run --exclude \"**/*-bench.test.ts\"",
+    "test:bench": "vitest run bench.test",
+    "test": "npm run test:rust && npm run test:vitest",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@opendaw/lib-box": "^0.0.105",
+    "@opendaw/lib-dsp": "^0.0.102",
+    "@opendaw/lib-fusion": "^0.0.115",
+    "@opendaw/lib-runtime": "^0.0.90",
+    "@opendaw/lib-std": "^0.0.89",
+    "@opendaw/nam-wasm": "^1.2.0",
+    "@opendaw/studio-adapters": "^0.4.3",
+    "@opendaw/studio-boxes": "^0.0.124",
+    "@opendaw/studio-core": "^0.3.5",
+    "soundfont2": "^0.5.0"
+  },
+  "devDependencies": {
+    "@opendaw/eslint-config": "^0.0.28",
+    "@opendaw/studio-core-processors": "^0.0.154",
+    "@opendaw/studio-enums": "^0.1.14",
+    "@opendaw/typescript-config": "^0.0.32",
+    "@types/audioworklet": "^0.0.77",
+    "esbuild": "^0.25.0",
+    "jszip": "^3.10.1",
+    "vitest": "^3.1.3"
+  },
+  "gitHead": "8350421e29d38c9f31e88def06e1f2e6d174acff"
+}

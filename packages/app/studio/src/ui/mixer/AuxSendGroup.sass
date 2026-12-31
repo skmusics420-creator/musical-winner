@@ -1,0 +1,25 @@
+component
+  display: grid
+  width: 64px
+  grid-template-columns: repeat(auto-fill, 1fr)
+  border-radius: 0.125em
+  position: relative
+  padding: 0.125em 0.125em 0.875em 0.125em
+
+  &.enabled, &.mastering
+    background-color: rgba(black, 0.25)
+
+  &.mastering
+    padding: 0
+    align-content: start
+    font-size: 0.5em
+
+    > [data-class="checkbox"] > label
+      width: 100%
+      height: 2em
+
+    &.mastered > [data-class="checkbox"] > input:not(:checked) + label
+      color: var(--color-blue)
+
+    &.bypassed > [data-class="checkbox"] > input:not(:checked) + label
+      text-decoration: line-through
