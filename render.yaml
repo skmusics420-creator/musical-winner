@@ -27,10 +27,11 @@ services:
         name: Cross-Origin-Resource-Policy
         value: cross-origin
     routes:
-      # Content proxy: the app fetches its sample library, soundfonts, presets,
-      # demos and AI models from openDAW's servers, which only allow the
-      # opendaw.studio origin (CORS). Routing them through our own origin
-      # (Render fetches server-side) makes them work on this deployment.
+      # Content proxy: presets, soundfonts, plugins, scripts and AI models are
+      # mirrored on the user's own GitHub (mirror branch, raw.githubusercontent).
+      # Only the sample library (not licensed for redistribution, ~5.5 GB), demo
+      # projects and dynamic upload/publish endpoints still come from openDAW's
+      # servers through this proxy; they fail gracefully if upstream is down.
       # These rules must stay above the SPA fallback.
       - type: rewrite
         source: /ext/assets/*
