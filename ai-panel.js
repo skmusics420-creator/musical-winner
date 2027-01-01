@@ -87,6 +87,17 @@
     showRow.append(show, document.createTextNode(" Show key"));
     show.onchange = () => { key.type = show.checked ? "text" : "password"; };
     bd.appendChild(showRow);
+    // Auto-detect provider from the key prefix typed/pasted in THIS page.
+    // The key value never leaves the page unless the user calls the provider.
+    key.addEventListener("input", () => {
+      const v = key.value.trim(); if (v.length < 8) return;
+      const detected = v.startsWith("gsk_") ? "groq" : v.startsWith("sk-or-") ? "openrouter" : v.startsWith("AIza") ? "gemini" : v.startsWith("sk-") ? "openai" : null;
+      if (detected && prov.value !== detected) {
+        prov.value = detected;
+        base.value = PROVIDERS[detected].base; model.value = PROVIDERS[detected].model;
+        setStatus("Detected: " + PROVIDERS[detected].label + " key ✓ — settings filled. Hit Save.", true);
+      }
+    });
 
     const model = el("input"); model.id = "skAiModel"; model.placeholder = "gpt-4o-mini";
     bd.appendChild(el("label", null, "Model")); bd.appendChild(model);
