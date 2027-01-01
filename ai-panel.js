@@ -1,7 +1,8 @@
 /* SK-Music-Studio — Real AI panel (BYO API key).
    The key is stored ONLY in this browser's localStorage and sent ONLY to the
    provider/base-URL the user selects. The panel never sends it anywhere else.
-   It bridges to the built-in AI Operator by typing into its textbox. */
+   Agent loop: the model sees studio state, issues one CMD at a time, receives
+   the built-in operator's result, and continues until it replies DONE. */
 (function () {
   "use strict";
   const LS = { key: "skAiKey", base: "skAiBase", model: "skAiModel", prov: "skAiProvider" };
@@ -13,15 +14,24 @@
     custom:     { label: "Custom (any OpenAI-compatible)", base: "", model: "" }
   };
   const SYSTEM = [
-    "You are the assistant inside SK-Music-Studio, a browser DAW.",
-    "Answer in short, simple English. Help with beats, mixing, recording and the studio UI.",
-    "When the user wants an ACTION in the studio, end your reply with exactly one line:",
-    "CMD: <one plain instruction for the built-in operator>",
-    "Built-in operator understands e.g.: set tempo to 140; set key to A minor; open the trap template;",
-    "open the afrobeats template; load beat drum loop; add reverb to Vocals; add EQ to Beat;",
-    "set Vocals volume to -6 dB; mute the drums track; play; stop; list tracks;",
-    "split this song into stems; save the project; export the song; apply SK Vocal Chain to Vocals.",
-    "Only suggest actions the operator understands. Exactly ONE action per CMD line — never combine actions with semicolons."
+    "You are an autonomous assistant operating inside SK-Music-Studio, a browser DAW, like a human engineer driving the studio.",
+    "You can ANSWER questions and PERFORM actions step by step. Explain in short, simple English while you work.",
+    "Protocol for every reply:",
+    "- Optional short narration: what you are about to do, or the answer so far.",
+    "- Then EITHER exactly one line: CMD: <one plain instruction for the built-in studio operator>",
+    "  OR finish with: DONE: <short final summary for the user> (and no CMD).",
+    "After each CMD, the system runs it in the real studio and sends you the actual result. Then continue with the next CMD, or DONE when the whole task is complete.",
+    "NEVER claim an action succeeded until the result confirms it. If a result is an error, adapt: explain and try a correct command.",
+    "The built-in operator understands e.g.: list tracks; set tempo to 140; set key to A minor;",
+    "open the trap template; open the afrobeats template; open the drill template; open the amapiano template;",
+    "open the song template; open the beat template; new project; load beat drum loop;",
+    "add reverb to Vocals; add EQ to Beat; add compressor/delay/autotune/limiter to <track>;",
+    "apply SK Vocal Chain to Vocals (also SK Radio Vocal, SK Podcast Voice, SK Lo-Fi Chain, SK Mastering Chain, SK Autotune, SK Afrobeats Vocal, SK Trap Chain, SK Drill Chain, SK Amapiano Chain);",
+    "set <track> volume to -6 dB; pan <track> left; mute/unmute/solo <track>; rename <track> to <name>;",
+    "play; stop; move the playhead right; go to bar 5; back to the start; add audio track; add instrument track; add Nano;",
+    "split this song into stems; save the project; export the song; save a bundle; show the mixer; show the piano roll; show the timeline;",
+    "master my song; set up a recording session; set up a beat session.",
+    "Use exact track names from the state/results given to you. ONE CMD per reply only."
   ].join("\n");
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -52,8 +62,7 @@
 #skAiPanel button.big:hover{border-color:#22d3ee}
 #skAiStatus{margin-top:10px;min-height:20px;font-size:13px}
 #skAiReply{white-space:pre-wrap;background:#0d1114;border:1px solid #2b343b;border-radius:12px;padding:12px;margin-top:12px}
-#skAiRun{width:100%;margin-top:10px;background:#059669}
-#skAiRun:hover{background:#10b981}`;
+#skAiFinal{background:#052e22;border:1px solid #059669;border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap}`;
     document.head.appendChild(st);
   }
 
@@ -71,7 +80,7 @@
     const x = el("button", "ghost", "✕"); x.onclick = () => p.classList.remove("open"); hd.appendChild(x); p.appendChild(hd);
 
     const bd = el("div", "bd");
-    bd.appendChild(el("div", null, "Use a real AI model with your own API key. The key stays in this browser only — it is sent only to the provider you choose below."));
+    bd.appendChild(el("div", null, "Use a real AI model with your own API key. The key stays in this browser only — it is sent only to the provider you choose below. The AI works step-by-step in your studio: it checks the project, acts, reads each result, and keeps going until the task is done."));
 
     const prov = el("select"); prov.id = "skAiProv";
     for (const [v, d] of Object.entries(PROVIDERS)) { const o = el("option", null, d.label); o.value = v; prov.appendChild(o); }
@@ -88,7 +97,6 @@
     show.onchange = () => { key.type = show.checked ? "text" : "password"; };
     bd.appendChild(showRow);
     // Auto-detect provider from the key prefix typed/pasted in THIS page.
-    // The key value never leaves the page unless the user calls the provider.
     key.addEventListener("input", () => {
       const v = key.value.trim(); if (v.length < 8) return;
       const detected = v.startsWith("gsk_") ? "groq" : v.startsWith("sk-or-") ? "openrouter" : v.startsWith("AIza") ? "gemini" : v.startsWith("sk-") ? "openai" : null;
@@ -165,44 +173,76 @@
     });
     bd.appendChild(acts);
 
-    bd.appendChild(el("label", null, "Ask the real AI"));
-    const ask = el("textarea"); ask.id = "skAiAsk"; ask.rows = 3; ask.placeholder = "e.g. Make a dark trap beat at 140 in A minor, add reverb to vocals, then play it";
+    bd.appendChild(el("label", null, "Ask the real AI — it works in the studio step by step"));
+    const ask = el("textarea"); ask.id = "skAiAsk"; ask.rows = 3; ask.placeholder = "e.g. Open a trap template, set tempo to 140, add reverb to Vocals and play it";
     bd.appendChild(ask);
     const arow = el("div", "row");
-    const send = el("button", "act", "Ask AI"); arow.appendChild(send); bd.appendChild(arow);
+    const send = el("button", "act", "Ask AI");
+    const stopBtn = el("button", "ghost", "⏹ Stop AI");
+    stopBtn.style.display = "none";
+    arow.append(send, stopBtn); bd.appendChild(arow);
     const reply = el("div", ""); reply.id = "skAiReplyWrap"; bd.appendChild(reply);
 
-    let pendingCmd = null;
+    let cancelled = false;
+    stopBtn.onclick = () => { cancelled = true; };
+
+    async function callModel(c, messages) {
+      const r = await fetch(c.base + "/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + c.key },
+        body: JSON.stringify({ model: c.model || "gpt-4o-mini", messages })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error("HTTP " + r.status + " " + ((j.error && j.error.message) || ""));
+      return (j.choices && j.choices[0] && j.choices[0].message.content) || "";
+    }
+
     send.onclick = async () => {
       const c = cfg(); const q = ask.value.trim();
       if (!c.key) return setStatus("Paste + Save your API key first.");
-      if (!q) return setStatus("Type a question first.");
-      send.disabled = true; setStatus("Thinking…");
+      if (!q) return setStatus("Type a task or question first.");
+      cancelled = false;
+      send.disabled = true; stopBtn.style.display = "";
+      reply.innerHTML = "";
+      const log = el("div"); log.id = "skAiReply"; reply.appendChild(log);
+      const say = t => { log.textContent += t + "\n"; log.scrollTop = log.scrollHeight; };
+      const finish = t => { const f = el("div"); f.id = "skAiFinal"; f.textContent = t; reply.appendChild(f); };
+      setStatus("AI working in your studio…");
       try {
-        const r = await fetch(c.base + "/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + c.key },
-          body: JSON.stringify({ model: c.model || "gpt-4o-mini", messages: [{ role: "system", content: SYSTEM }, { role: "user", content: q }] })
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error("HTTP " + r.status + " " + (j.error && j.error.message || ""));
-        const text = (j.choices && j.choices[0] && j.choices[0].message.content) || "(no reply)";
-        reply.innerHTML = ""; reply.appendChild(el("div", null, text.replace(/\nCMD:.*$/, "")));
-        const m = text.match(/^CMD:\s*(.+)$/m); pendingCmd = m ? m[1].trim() : null;
-        let runBtn = $("#skAiRun", reply);
-        if (pendingCmd) {
-          runBtn = el("button", "act", "▶ Run in studio: " + pendingCmd); runBtn.id = "skAiRun";
-          runBtn.onclick = () => runSequence(pendingCmd);
-          reply.appendChild(runBtn);
+        say("🔍 Checking the studio…");
+        const pre = await runAndCapture("list tracks");
+        say("↩ " + pre.slice(0, 220));
+        const messages = [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: "Task: " + q + "\n\nStudio state check (result of 'list tracks'): " + pre }
+        ];
+        let finalText = "";
+        for (let step = 1; step <= 6; step++) {
+          if (cancelled) { finalText = "Stopped by you."; break; }
+          say("💭 Step " + step + "…");
+          const text = await callModel(c, messages);
+          const narration = text.replace(/^CMD:.*$/m, "").replace(/^DONE:\s*/m, "").trim();
+          if (narration) say("💬 " + narration);
+          const doneMatch = text.match(/^DONE:\s*(.+)$/m);
+          const cmdMatch = text.match(/^CMD:\s*(.+)$/m);
+          if (!cmdMatch || doneMatch) { finalText = doneMatch ? doneMatch[1].trim() : (narration || text.trim()); break; }
+          const cmd = cmdMatch[1].trim();
+          say("▶ " + cmd);
+          const result = await runAndCapture(cmd);
+          say("↩ " + result.slice(0, 260));
+          messages.push({ role: "assistant", content: text });
+          messages.push({ role: "user", content: "Result of executing \"" + cmd + "\" in the studio: " + result + "\nContinue the original task. Next: either one CMD line, or DONE: <short summary> when fully complete." });
+          if (step === 6) finalText = "Reached max steps (6). Last result: " + result.slice(0, 200);
         }
-        setStatus("Reply received.", true);
-      } catch (e) { setStatus("AI call failed: " + e.message, false); }
-      send.disabled = false;
+        finish(finalText ? "✅ " + finalText : "✅ Done.");
+        setStatus(cancelled ? "Stopped." : "Done ✓", true);
+      } catch (e) { setStatus("AI failed: " + e.message, false); }
+      send.disabled = false; stopBtn.style.display = "none";
     };
 
     p.appendChild(bd); document.body.appendChild(p);
 
-    // restore saved settings (key by name only; value goes into the password field)
+    // restore saved settings (key goes into the password field only)
     prov.value = localStorage.getItem(LS.prov) || "openai";
     base.value = localStorage.getItem(LS.base) || PROVIDERS[prov.value].base;
     model.value = localStorage.getItem(LS.model) || PROVIDERS[prov.value].model;
@@ -216,7 +256,7 @@
     if (desc && desc.set) desc.set.call(node, value); else node.value = value;
     node.dispatchEvent(new Event("input", { bubbles: true }));
   }
-  async function runInStudio(cmd) {
+  async function openOperatorBox() {
     const findBox = () => document.querySelector('input[placeholder*="Type an instruction"], textarea[placeholder*="Type an instruction"]');
     let box = findBox();
     if (!box) {
@@ -224,11 +264,23 @@
       if (b) b.click();
       for (let i = 0; i < 30 && !box; i++) { await new Promise(r => setTimeout(r, 100)); box = findBox(); }
     }
-    if (!box) return;
+    return box;
+  }
+  async function sendToOperator(cmd) {
+    const box = await openOperatorBox();
+    if (!box) return false;
     box.focus(); setNativeValue(box, cmd);
     await new Promise(r => setTimeout(r, 250));
     const send = [...document.querySelectorAll("button")].filter(x => x.textContent.trim() === "Send" && x.offsetParent !== null).pop();
     if (send) send.click();
+    return true;
+  }
+  async function runInStudio(cmd) { return sendToOperator(cmd); }
+  function scrapeResultAfter(cmd) {
+    const t = document.body.innerText || "";
+    const i = t.lastIndexOf(cmd);
+    if (i < 0) return "";
+    return t.slice(i + cmd.length, i + cmd.length + 320).replace(/^\s+/, "").trim();
   }
   async function clickYesIfDialog() {
     for (let i = 0; i < 20; i++) {
@@ -237,6 +289,19 @@
       await new Promise(r => setTimeout(r, 250));
     }
     return false;
+  }
+  async function runAndCapture(cmd) {
+    if (!(await sendToOperator(cmd))) return "(AI Operator box not found)";
+    const maxMs = /template|new project/.test(cmd) ? 14000 : 9000;
+    const start = Date.now(); let last = "";
+    while (Date.now() - start < maxMs) {
+      await new Promise(r => setTimeout(r, 600));
+      await clickYesIfDialog();
+      const s = scrapeResultAfter(cmd);
+      if (s) last = s;
+      if (s && !/working on it/i.test(s) && s.length > 2) return s.split("\n").filter(Boolean).slice(0, 3).join(" ");
+    }
+    return last ? last.split("\n").filter(Boolean).slice(0, 3).join(" ") : "(no operator reply captured)";
   }
   async function runSequence(cmd) {
     const parts = String(cmd).split(";").map(s => s.trim()).filter(Boolean);
